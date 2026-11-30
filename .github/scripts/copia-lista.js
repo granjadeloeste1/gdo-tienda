@@ -8,7 +8,8 @@ const ARCHIVO = 'lista-minorista.json';
   const r = await fetch(API);
   if (!r.ok) throw new Error('la lista respondió ' + r.status);
   const d = await r.json();
-  if (!Array.isArray(d.productos) || !d.productos.some((p) => /COMBO/i.test(p.cat))) throw new Error('lista sin combos');
+  // Antes exigía combos; desde el 29-nov-2026 los combos están ocultos en la hoja (pedido de Matias).
+  if (!Array.isArray(d.productos) || d.productos.length < 20) throw new Error('lista vacía o incompleta');
   let vieja = null;
   try { vieja = JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')); } catch (e) {}
   const generado = vieja && vieja.generado;

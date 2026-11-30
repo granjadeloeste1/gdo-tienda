@@ -25,7 +25,8 @@ window.GDO = window.GDO || {};
       // (no se toca), y "hamburguesa 100% suprema" o una milanesa ya elaborada
       // tampoco: por eso las exclusiones.
       re: /SUPREMA/i,
-      no: /CONGELAD|HAMBURG|MEDALL|MILANES|NUGGET|ARROLL|MATAMBRE/i,
+      // BURG: la "LUIGI BURGUER ... (100% SUPREMA)" es hamburguesa aunque no diga HAMBURG.
+      no: /CONGELAD|BURG|MEDALL|MILANES|NUGGET|ARROLL|MATAMBRE/i,
       titulo: '¿Cómo la querés?',
       opciones: ['Entera', 'Fileteada para milanesa', 'Para churrasquitos', 'En cubos'],
     },

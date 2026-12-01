@@ -245,7 +245,7 @@ window.GDO = window.GDO || {};
 </script>
 
 <!-- Geo compartido: mismo motor de Google Maps + Georef que la mayorista -->
-<script src="geo.js?v=4"></script>
+<script src="geo.js?v=5"></script>
 <script src="pedidos-pendientes.js?v=1"></script>
 
 <script>
@@ -693,7 +693,7 @@ window.GDO = window.GDO || {};
         '<label class="fl">Nombre y apellido *</label><input id="ckNom" class="fin" placeholder="Tu nombre"/>'+
         '<label class="fl">Teléfono / WhatsApp *</label><input id="ckTel" class="fin" inputmode="tel" placeholder="11 1234-5678"/>'+
         '<div id="ckDom">'+
-          '<label class="fl">Dirección *</label><input id="ckDir" class="fin" placeholder="Calle y número (ej: Bombero Celiz 1200)"/>'+
+          '<label class="fl">Dirección *</label><input id="ckDir" class="fin" placeholder="Calle y número (ej: Bombero Celiz 1200)"/><div style="font-size:12.5px;color:#7a6f66;margin:4px 0 2px">📍 Escribí tu dirección y esperá la sugerencia: tocala para elegirla.</div>'+
           '<label class="fl">Timbre / Dto (opcional)</label><input id="ckTimbre" class="fin" maxlength="40" placeholder="Ej: timbre 2, dto B"/>'+
           '<label class="fl">Entre calles *</label><input id="ckEntre" class="fin" placeholder="Ej: entre Av. Vergara y Pedernera"/>'+
         '</div>'+
@@ -770,7 +770,7 @@ window.GDO = window.GDO || {};
     document.getElementById('ckSend').onclick=function(){
       var nom=(val('ckNom')||'').trim(), tel=(val('ckTel')||'').trim(), msg=document.getElementById('ckMsg');
       if(!nom||!tel){ msg.textContent='Completá tu nombre y teléfono.'; return; }
-      if(modo==='envio'){ if(zona==null){ msg.textContent='Elegí tu localidad.'; return; } if(!dia){ msg.textContent='Elegí el día de entrega.'; return; } if(!(val('ckDir')||'').trim()){ msg.textContent='Completá tu dirección.'; return; } if(!(val('ckEntre')||'').trim()){ msg.textContent='Completá entre qué calles está.'; return; } if(window.GDO_vig && GDO_vig.msg()){ msg.textContent=GDO_vig.msg(); return; } }
+      if(modo==='envio'){ if(zona==null){ msg.textContent='Elegí tu localidad.'; return; } if(!dia){ msg.textContent='Elegí el día de entrega.'; return; } if(!(val('ckDir')||'').trim()){ msg.textContent='Completá tu dirección.'; return; } var mDir=(window.GDO&&GDO.Geo&&GDO.Geo.dirElegida)?GDO.Geo.dirElegida(document.getElementById('ckDir'), geoSel):''; if(mDir){ msg.textContent=mDir; try{ document.getElementById('ckDir').focus(); }catch(e){} return; } if(!(val('ckEntre')||'').trim()){ msg.textContent='Completá entre qué calles está.'; return; } if(window.GDO_vig && GDO_vig.msg()){ msg.textContent=GDO_vig.msg(); return; } }
       // Mínimo por producto (las milanesas van por 2 kg), medido sobre el TOTAL
       // de la línea: se avisa recién acá para no corregirle los kilos al cliente
       // mientras reparte el pedido entre los cortes.
@@ -1007,7 +1007,7 @@ window.GDO = window.GDO || {};
       '<a class="clubcard" href="club.html"><span class="cc-ico">⭐</span><span class="cc-txt"><b>GDO CLUB</b><small>Asociate gratis y sumá puntos con tus compras</small></span><span class="cc-arr">›</span></a>'+
       '<style>.clubcard{display:flex;align-items:center;gap:14px;margin:10px 0;padding:14px 16px;background:#0a0a0b;border:2px solid #F58220;border-radius:16px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.05)}.clubcard .cc-ico{font-size:26px;line-height:1}.clubcard .cc-txt{flex:1;display:flex;flex-direction:column}.clubcard .cc-txt b{font:800 17px system-ui,"Segoe UI",Arial,sans-serif;color:#fff}.clubcard .cc-txt small{font:13px system-ui,"Segoe UI",Arial,sans-serif;color:#bdbdbd;margin-top:2px}.clubcard .cc-arr{font-size:26px;color:#F58220;font-weight:700}</style>'+
       '<input class="search" id="q" placeholder="Buscar producto…"/><div id="acc"></div>'+
-      '<p class="gdofoot">Propiedad de <b>Granja del Oeste&reg;</b> · v2.31<br>Todos los derechos reservados</p>';
+      '<p class="gdofoot">Propiedad de <b>Granja del Oeste&reg;</b> · v2.32<br>Todos los derechos reservados</p>';
     render(cats);
     // Ajusta la altura del mapa (iframe mismo-origen) a su contenido, y al abrir/cerrar el desplegable.
     (function(){ var det=$('#mapaDet'), f=$('#mapaReparto'); if(!f) return;

@@ -444,6 +444,7 @@ window.GDO = window.GDO || {};
     const render = (list) => {
       items = list;
       if (!list.length) { hide(); return; }
+      input._gdoVio = true; // a este cliente le aparecieron sugerencias: tiene que elegir una
       box.innerHTML = list.map((it, i) =>
         `<div class="gdo-ac-item" data-i="${i}" style="padding:9px 11px;cursor:pointer;font-size:14px;border-top:${i ? '1px solid #f0f0f0' : '0'}">${
           String(it.label).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]))
@@ -551,5 +552,21 @@ window.GDO = window.GDO || {};
     return { revisar, msg: () => msg };
   }
 
-  GDO.Geo = { sinEntrega, vigilarEntrega, geocode, suggest, attachAutocomplete, locatePending };
+  /* Dirección ELEGIDA de las sugerencias (pedido de Matías 30-nov-2026: no quiere ubicar a mano los
+     pedidos de la pauta). '' si está bien; si no, el mensaje para el cliente. Vale solo si el texto del
+     campo es el de la sugerencia elegida, con coordenadas y con altura. Si el buscador no cargó, o al
+     cliente nunca le apareció ninguna sugerencia (Google caído, barrio cerrado), al segundo intento
+     pasa igual: no se pierde la venta y el pedido se ubica en el panel. */
+  function dirElegida(input, it) {
+    if (!input || !input._gdoAuto) return '';
+    const v = String(input.value || '').trim().toLowerCase();
+    const elegida = it && it.lat != null && String(it.direccion || it.label || '').trim().toLowerCase() === v;
+    if (elegida && /\d/.test(v)) return '';
+    if (elegida) return 'Escribí también la altura (el número) y elegí la sugerencia que aparece abajo.';
+    if (!input._gdoVio && input._gdoIntento) return '';
+    input._gdoIntento = true;
+    return 'Escribí tu dirección (calle y altura), esperá que aparezca la sugerencia abajo y tocala para elegirla.';
+  }
+
+  GDO.Geo = { sinEntrega, vigilarEntrega, geocode, suggest, attachAutocomplete, locatePending, dirElegida };
 })();

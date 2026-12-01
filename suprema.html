@@ -252,12 +252,12 @@ window.GDO = window.GDO || {};
   setTimeout(function(){ settle(true); }, 3500);
 })();
 </script>
-<script src="geo.js?v=4"></script>
+<script src="geo.js?v=5"></script>
 <script src="pedidos-pendientes.js?v=1"></script>
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.27';
+  var VERSION='suprema v1.28';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/TEQUE/i];
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -497,7 +497,7 @@ window.GDO = window.GDO || {};
         '<div class="seg"><button type="button" class="opt on" data-m="envio">Envío a domicilio<small id="envSmall">Sin cargo</small></button><button type="button" class="opt" data-m="retiro">Retiro en el local<small>Lunes a sábado</small></button></div>'+
         '<div class="envnota" id="envNota"></div>'+
         '<div id="envBox"><div class="hint" id="envHint"></div><a class="linkmapa linkm" role="button">📍 Ver en el mapa dónde entregamos</a><label class="fl">Localidad</label><select id="zona" class="fin"><option value="">Elegí tu localidad</option>'+locOpts+'</select><div id="diasBox"></div>'+
-          '<label class="fl">Dirección</label><input id="dir" class="fin" autocomplete="street-address" placeholder="Calle y número">'+
+          '<label class="fl">Dirección</label><input id="dir" class="fin" autocomplete="street-address" placeholder="Calle y número"><div class="hint">📍 Escribí tu dirección y esperá la sugerencia: tocala para elegirla.</div>'+
           '<label class="fl">Timbre / Dto <span style="font-weight:400;color:#9a9188">(opcional)</span></label><input id="timbre" class="fin" maxlength="40" placeholder="Ej: timbre 2, dto B">'+
           '<label class="fl">Entre calles</label><input id="entre" class="fin" placeholder="Ayuda al repartidor"></div>'+
         '<div id="retBox" style="display:none"><div class="hint">Retiralo en <b>'+esc(CFG.sucursal)+'</b>, de '+HORARIO_RETIRO+'.'+(isoFer(new Date())<'2026-11-20'?' <b>Retiros a partir del viernes 20/11.</b>':'')+(avisoFeriado()?' <b>'+avisoFeriado()+'</b>':'')+'</div><label class="fl">¿Qué día pasás? <span style="font-weight:400;color:#9a9188">(opcional)</span></label><input id="diaR" class="fin" placeholder="Por ejemplo, jueves"></div>'+
@@ -657,7 +657,7 @@ window.GDO = window.GDO || {};
     function falla(t, el){ err.textContent=t; if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }
     if(esAhorro()){ var grE=GDO.Prep.elecciones('COMBO AHORRO')||[]; for(var ge=0;ge<grE.length;ge++) if(!st.elecciones[ge]) return falla('Elegí: '+grE[ge].titulo, $('tartasBox')); }
     else if(false) return falla(st.cant>1?'Elegí las '+st.cant+' tartas de regalo.':'Elegí el sabor de tu tarta de regalo.', $('tartasBox'));
-    if(st.modo==='envio'){ if(st.zona==null) return falla('Elegí tu localidad.', $('zona')); if(!st.dia) return falla('Elegí el día de entrega.', $('diasBox')); if(!$('dir').value.trim()) return falla('Completá tu dirección.', $('dir')); if(!$('entre').value.trim()) return falla('Completá entre qué calles está.', $('entre')); if(window.GDO_vig && GDO_vig.msg()) return falla(GDO_vig.msg(), $('dir')); }
+    if(st.modo==='envio'){ if(st.zona==null) return falla('Elegí tu localidad.', $('zona')); if(!st.dia) return falla('Elegí el día de entrega.', $('diasBox')); if(!$('dir').value.trim()) return falla('Completá tu dirección.', $('dir')); var mDir=GDO.Geo&&GDO.Geo.dirElegida?GDO.Geo.dirElegida($('dir'), st.geo):''; if(mDir) return falla(mDir, $('dir')); if(!$('entre').value.trim()) return falla('Completá entre qué calles está.', $('entre')); if(window.GDO_vig && GDO_vig.msg()) return falla(GDO_vig.msg(), $('dir')); }
     if(!nom) return falla('Completá tu nombre.', $('nom'));
     if(tel.replace(/\D/g,'').length<8) return falla('Revisá tu número de WhatsApp.', $('tel'));
     // Oferta pata y muslo: si todavía no la sumó, se ofrece UNA vez en un cartel antes de confirmar.

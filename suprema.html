@@ -257,7 +257,7 @@ window.GDO = window.GDO || {};
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.28';
+  var VERSION='suprema v1.29';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/TEQUE/i];
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -714,6 +714,8 @@ window.GDO = window.GDO || {};
       if(esEnv) L.push('• *Modalidad:* Envío a domicilio','• *Localidad:* '+loc,'• *Día de entrega:* '+st.dia+' '+st.diaF,'• *Dirección:* '+dirTimbre(dir,timbre));
       else L.push('• *Modalidad:* Retiro en sucursal','• *Retiro en:* '+CFG.sucursal);
       if(esEnv && entre) L.push('• *Entre calles:* '+entre);
+      // Ubicación elegida en la sugerencia: el bot la copia a Rutas si la página no llegó a guardar el pedido.
+      if(esEnv && lat!=null && lng!=null) L.push('• *Ubicación:* https://www.google.com/maps?q='+lat+','+lng);
       if(!esEnv && diaR) L.push('• *Día de retiro:* '+diaR);
       L.push('• *Forma de pago:* '+pago,'','━━━━━━━━━━━━━━','📦 *DETALLE DEL PEDIDO*','');
       L.push('*1) '+nombreCombo()+'*');

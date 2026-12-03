@@ -446,7 +446,7 @@ if(window.VEND){
   <input class="search" id="s" type="text" autocomplete="off" placeholder="Buscar producto..." oninput="filt()">
   <button type="button" class="expand-all" id="toggleAll" onclick="toggleAllCats()">📂 Abrir todo</button>
   <div id="root"></div>
-  <div style="text-align:center;font-size:10.5px;color:#9aa1aa;padding:10px 10px 16px;opacity:.85;line-height:1.4">Propiedad de Granja del Oeste<sup style="font-size:8px">&reg;</sup> · v30</div>
+  <div style="text-align:center;font-size:10.5px;color:#9aa1aa;padding:10px 10px 16px;opacity:.85;line-height:1.4">Propiedad de Granja del Oeste<sup style="font-size:8px">&reg;</sup> · v31</div>
 </div>
 <a class="wa" href="https://wa.me/5491135800164" target="_blank">
   <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -1138,6 +1138,9 @@ function sendWhatsApp(){
   // Link de vendedor: la cuenta del cliente (sus datos salen de ahí). Si elige
   // ENVÍO el día lo pone el armado de rutas; si elige RETIRO, como la lista común.
   if(window.VEND && !datosVendOk(true)){ return; }
+  // Envío (link de vendedor) a un lado donde no vamos: no se manda.
+  var fueraZ=window.gdoFueraDeZona ? window.gdoFueraDeZona() : '';
+  if(fueraZ){ alert(fueraZ+" Podés retirarlo en el local: Acuña 1334, Villa Tesei."); return; }
   if(!window.VEND || window.vendMod==='retiro'){
   // Día y horario de retiro: es lo que le falta al local para saber cuándo
   // preparar el pedido. El día es obligatorio; en el horario, el que no sabe
@@ -2272,7 +2275,28 @@ window.GDO = window.GDO || {};
     input.addEventListener('blur', () => setTimeout(hide, 150));
   }
 
-  GDO.Geo = { geocode, suggest, attachAutocomplete, locatePending };
+  /* Lados a los que NO se entrega (misma regla que geo.js, el panel y el bot):
+     Castelar e Ituzaingó al sur de las vías del Sarmiento (16-nov-2026) y Ciudadela pasando la
+     Autopista del Oeste, del lado de Caseros (3-dic-2026). Tendidos de OpenStreetMap, [lng, lat]. */
+  const VIAS = [[-58.7000, -34.66575], [-58.6900, -34.66445], [-58.6775, -34.66286], [-58.6725, -34.66168], [-58.6650, -34.65921], [-58.6575, -34.65686], [-58.6500, -34.65429], [-58.6425, -34.65233], [-58.6375, -34.65071], [-58.6300, -34.64912], [-58.6250, -34.64841], [-58.6225, -34.64824], [-58.6175, -34.64818], [-58.6125, -34.64731], [-58.5950, -34.64490], [-58.5655, -34.64060]];
+  const AUTOPISTA = [[-58.5950, -34.63220], [-58.5850, -34.63129], [-58.5750, -34.63123], [-58.5650, -34.63062], [-58.5550, -34.62958], [-58.5500, -34.63025], [-58.5400, -34.63391], [-58.5350, -34.63485], [-58.5290, -34.63465]];
+  function latEn(L, lng) {
+    let i = 0;
+    while (i < L.length - 2 && lng > L[i + 1][0]) i++;
+    const a = L[i], b = L[i + 1];
+    return a[1] + (b[1] - a[1]) * (lng - a[0]) / (b[0] - a[0]);
+  }
+  // Mensaje para el cliente si ese punto cae donde no vamos; '' si se entrega.
+  function sinEntrega(lat, lng, localidad) {
+    const l = String(localidad || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    if (lat == null || lng == null || isNaN(+lat) || isNaN(+lng)) return '';
+    if (/ciudadela/.test(l)) return +lng > -58.60 && +lng < -58.52 && +lat > latEn(AUTOPISTA, +lng) ? 'Por ahora no entregamos en esa parte de Ciudadela (pasando la Autopista del Oeste) 🙏' : '';
+    const m = /castelar/.test(l) ? 'Castelar' : /ituzaingo/.test(l) ? 'Ituzaingó' : '';
+    if (!m || +lng < -58.72 || +lng > -58.5655) return '';
+    return +lat < latEn(VIAS, +lng) ? 'Por ahora no entregamos en ' + m + ' Sur (al sur de las vías del tren) 🙏' : '';
+  }
+
+  GDO.Geo = { geocode, suggest, attachAutocomplete, locatePending, sinEntrega };
 })();
 </script>
 <script>
@@ -2294,6 +2318,17 @@ window.GDO = window.GDO || {};
   }
   function val2(id){ var e=document.getElementById(id); return e?e.value:''; }
   var picked=null;
+  // Solo hay envío con link de vendedor. Si la dirección ubicada cae del lado donde no
+  // entregamos (Castelar Sur, Ituzaingó Sur, Ciudadela pasando la autopista), devuelve el aviso.
+  window.gdoFueraDeZona=function(){
+    try{
+      if(!window.VEND || window.vendMod==='retiro') return '';
+      if(!(window.GDO && GDO.Geo && GDO.Geo.sinEntrega)) return '';
+      var addr=val2('cAddr').trim().toLowerCase(), p=picked||window.vendPick;
+      if(!p || p.lat==null || !p.direccion || String(p.direccion).toLowerCase()!==addr) return '';
+      return GDO.Geo.sinEntrega(p.lat, p.lng, val2('cLoc')+' '+(p.localidad||'')+' '+p.direccion);
+    }catch(e){ return ''; }
+  };
 
   // Autocompletado de dirección (Google Places, con Georef de respaldo).
   // El cliente escribe y elige de la lista: no hace falta estar parado en la
@@ -2579,6 +2614,7 @@ window.GDO = window.GDO || {};
       // quedaba cargado en el panel un pedido que el cliente nunca mandó, y al
       // corregirlo y reenviarlo aparecía dos veces.
       if(valido && cart.some(function(l){ return l.min && l.qty>0 && l.qty<l.min; })) valido=false;
+      if(valido && window.gdoFueraDeZona && window.gdoFueraDeZona()) valido=false;
       if(valido && window.GDO && GDO.cupMay && GDO.cupMay.aplicado() && !GDO.cupMay.valido()) valido=false;
       if(valido){
         if(_enviando) return;            // ya se está enviando: ignorar el 2º click

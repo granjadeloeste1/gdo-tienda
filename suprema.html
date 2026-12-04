@@ -14,6 +14,11 @@
 fbq('init', '1816846682683423');   fbq('init', '1073071275495941'); // GDO Lista Web (cuenta publicitaria 98518185): el que usan las campañas web
 fbq('track', 'PageView');
 function gdoPx(ev, p){ try{ if(window.fbq) fbq('track', ev, p||{}); }catch(e){} }
+// Pasos del pedido (4-dic-2026), para ver dónde abandonan: AddToWishlist = eligió día de entrega,
+// CompleteRegistration = eligió la dirección de la sugerencia, AddPaymentInfo = puso nombre y WhatsApp,
+// Lead = tocó Confirmar con todo completo (antes de los carteles), Purchase = pedido enviado.
+var gdoHecho={}; function gdoPaso(ev){ if(gdoHecho[ev]) return; gdoHecho[ev]=1; gdoPx(ev,{content_name:'Suprema en caja'}); }
+function gdoFalta(campo){ try{ if(window.fbq) fbq('trackCustom','GDO_Falta',{campo:campo}); }catch(e){} }
 </script>
 <style>
 :root{--or:#F58220;--or-d:#c9620c;--ne:#111;--ro:#E53935;--am:#FBC02D;--cr:#f7f3ee;--li:#e8e1d8;--tx:#1b1b1b;--mu:#6d665e;
@@ -61,6 +66,9 @@ body{margin:0;background:var(--cr);font-family:var(--sans);color:var(--tx);-webk
 .fl{display:block;font-weight:600;font-size:13px;margin:16px 0 7px;color:#3a3530}
 .box>.fl:first-child{margin-top:0}
 .fin{width:100%;font:500 16px var(--sans);padding:13px 14px;border:1.5px solid var(--li);border-radius:12px;background:#fff;color:var(--tx);-webkit-appearance:none;appearance:none}
+.errtop{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:40;max-width:496px;margin:0 auto;background:var(--ro);color:#fff;font:700 15px var(--sans);line-height:1.35;padding:13px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.falta{border-color:var(--ro)!important;box-shadow:0 0 0 3px rgba(229,57,53,.18)!important}
+.upvolver{display:block;text-align:center;font-size:14px;color:#6d665e;padding:4px 0 16px}
 .fin:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(245,130,32,.15)}
 select.fin{background-image:linear-gradient(45deg,transparent 50%,#999 50%),linear-gradient(135deg,#999 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
 .pad{padding:18px 16px}
@@ -257,7 +265,7 @@ window.GDO = window.GDO || {};
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.33';
+  var VERSION='suprema v1.34';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/TEQUE/i, /ORIGINAL SIMPLE CON SAL/i];
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -529,12 +537,14 @@ window.GDO = window.GDO || {};
     $('zona').onchange=function(){ var l=this.value===''?null:LOCS[+this.value]; st.loc=l?l.nombre:''; st.zona=l?l.zi:null; st.dia=null; dias(); upd(); };
     var empezo=false; function inicio(){ if(!empezo){ empezo=true; gdoPx('InitiateCheckout',{value:sub(),currency:'ARS',num_items:st.cant}); } }
     app.addEventListener('input',inicio); app.addEventListener('change',inicio);
+    function datosListos(){ if($('nom').value.trim() && $('tel').value.replace(/\D/g,'').length>=8) gdoPaso('AddPaymentInfo'); }
+    $('nom').addEventListener('change',datosListos); $('tel').addEventListener('change',datosListos);
     $('go').onclick=enviar;
     app.querySelectorAll('.linkm').forEach(function(a){ a.onclick=verMapa; });
     $('verLista').onclick=function(ev){ ev.preventDefault(); abrirLista(); };
     $('sumarBtn').onclick=function(){ abrirLista(); };
     if(PM) $('pmBtn').onclick=function(){ if(st.extras[PM]>=10) delete st.extras[PM]; else { st.extras[PM]=10; gdoPx('AddToCart',{content_name:'Cuarto trasero 10 kg',value:pmTotal(),currency:'ARS'}); } upd(); };
-    try{ if(GDO.Geo && GDO.Geo.attachAutocomplete) GDO.Geo.attachAutocomplete($('dir'), function(it){ st.geo=it||null; if(window.GDO_vig) GDO_vig.revisar(it||null); }, { provincia:'Buenos Aires', departamento:'Hurlingham' }); }catch(e){}
+    try{ if(GDO.Geo && GDO.Geo.attachAutocomplete) GDO.Geo.attachAutocomplete($('dir'), function(it){ st.geo=it||null; if(it && it.lat!=null) gdoPaso('CompleteRegistration'); if(window.GDO_vig) GDO_vig.revisar(it||null); }, { provincia:'Buenos Aires', departamento:'Hurlingham' }); }catch(e){}
     // Castelar Sur / Ituzaingó Sur: no se entrega (se controla por las vías del tren).
     try{ window.GDO_vig = GDO.Geo.vigilarEntrega ? GDO.Geo.vigilarEntrega({ dir: $('dir'), entre: $('entre'), loc: function(){ var s=document.getElementById('zona'); return s && s.selectedIndex>0 ? s.options[s.selectedIndex].text : ''; } }) : null;
       if(window.GDO_vig){ $('zona').addEventListener('change', function(){ GDO_vig.revisar(); }); GDO_vig.revisar(); } }catch(e){}
@@ -564,7 +574,7 @@ window.GDO = window.GDO || {};
     ds.sort(function(a,b){ return a-b; });
     box.innerHTML='<label class="fl">Día de entrega</label><div class="dias">'+ds.map(function(f){ var n=NOMDIA[f.getDay()]; if(esFeriado(f)) return '<button type="button" class="diab fer" disabled title="'+(etqNo(f)==='Feriado'?'Feriado: cerramos':etqNo(f)==='Sin stock'?'Entregamos desde el viernes':'Reparto completo')+'">'+n+'<span>'+fmtF(f)+' · '+etqNo(f)+'</span></button>'; return '<button type="button" class="diab" data-d="'+n+'" data-f="'+fmtF(f)+'" data-i="'+isoF(f)+'">'+n+'<span>'+fmtF(f)+'</span></button>'; }).join('')+'</div>'+
       '<div class="hint">Entregamos '+esc(String(CFG.horario||'').replace(/^entregamos\s*/i,''))+'. Los pedidos se preparan con 24 hs de anticipación.</div>';
-    box.querySelectorAll('.diab').forEach(function(b){ b.onclick=function(){ st.dia=b.dataset.d; st.diaF=b.dataset.f; st.diaIso=b.dataset.i; box.querySelectorAll('.diab').forEach(function(x){ x.classList.toggle('on',x===b); }); }; });
+    box.querySelectorAll('.diab').forEach(function(b){ b.onclick=function(){ gdoPaso('AddToWishlist'); st.dia=b.dataset.d; st.diaF=b.dataset.f; st.diaIso=b.dataset.i; box.querySelectorAll('.diab').forEach(function(x){ x.classList.toggle('on',x===b); }); }; });
   }
 
   function upd(){
@@ -654,12 +664,21 @@ window.GDO = window.GDO || {};
   function enviar(listo){
     var err=$('err'); err.textContent='';
     var nom=$('nom').value.trim(), tel=$('tel').value.trim(), pago=$('pago').value;
-    function falla(t, el){ err.textContent=t; if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }
+    var viejo=document.getElementById('errTop'); if(viejo) viejo.remove();
+    app.querySelectorAll('.falta').forEach(function(x){ x.classList.remove('falta'); });
+    function falla(t, el){
+      err.textContent=t; gdoFalta(el&&el.id||'otro');
+      var c=document.createElement('div'); c.id='errTop'; c.className='errtop'; c.setAttribute('role','alert'); c.textContent='⚠️ '+t; document.body.appendChild(c);
+      function quitar(){ c.remove(); app.removeEventListener('input',quitar); app.removeEventListener('change',quitar); }
+      c.onclick=quitar; app.addEventListener('input',quitar); app.addEventListener('change',quitar); setTimeout(quitar,9000);
+      if(el){ if(el.classList.contains('fin')) el.classList.add('falta'); el.scrollIntoView({behavior:'smooth',block:'center'}); }
+    }
     if(esAhorro()){ var grE=GDO.Prep.elecciones('COMBO AHORRO')||[]; for(var ge=0;ge<grE.length;ge++) if(!st.elecciones[ge]) return falla('Elegí: '+grE[ge].titulo, $('tartasBox')); }
     else if(false) return falla(st.cant>1?'Elegí las '+st.cant+' tartas de regalo.':'Elegí el sabor de tu tarta de regalo.', $('tartasBox'));
     if(st.modo==='envio'){ if(st.zona==null) return falla('Elegí tu localidad.', $('zona')); if(!st.dia) return falla('Elegí el día de entrega.', $('diasBox')); if(!$('dir').value.trim()) return falla('Completá tu dirección.', $('dir')); var mDir=GDO.Geo&&GDO.Geo.dirElegida?GDO.Geo.dirElegida($('dir'), st.geo):''; if(mDir) return falla(mDir, $('dir')); if(!$('entre').value.trim()) return falla('Completá entre qué calles está.', $('entre')); if(window.GDO_vig && GDO_vig.msg()) return falla(GDO_vig.msg(), $('dir')); }
     if(!nom) return falla('Completá tu nombre.', $('nom'));
     if(tel.replace(/\D/g,'').length<8) return falla('Revisá tu número de WhatsApp.', $('tel'));
+    gdoPaso('Lead');
     // Oferta pata y muslo: si todavía no la sumó, se ofrece UNA vez en un cartel antes de confirmar.
     if(listo!==true && PM && !(st.extras[PM]>=10) && !st.pmOfrecido){ st.pmOfrecido=true; return ofertaPM(function(){ enviar(); }); }
     // Envío por debajo del monto de envío gratis: antes de confirmar se ofrece sumar productos.
@@ -755,7 +774,7 @@ window.GDO = window.GDO || {};
     function cerrar(sumar){ if(sumar){ st.extras[PM]=10; gdoPx('AddToCart',{content_name:'Cuarto trasero 10 kg',value:p,currency:'ARS'}); upd(); } ov.remove(); seguir(); }
     ov.querySelector('.si').onclick=function(){ cerrar(true); };
     ov.querySelector('.no').onclick=function(){ cerrar(false); };
-    ov.onclick=function(ev){ if(ev.target===ov) ov.remove(); };
+    ov.onclick=function(ev){ if(ev.target===ov) cerrar(false); };
     document.body.appendChild(ov);
   }
 
@@ -780,7 +799,7 @@ window.GDO = window.GDO || {};
         UPG.map(fila).join('')+
         '<div class="upfoot"><button type="button" class="alt" id="upLista" style="margin:0 0 8px">🛒 Sumar más de toda la lista →</button>'+
         '<button type="button" id="upOk"><span>Confirmar pedido</span><b>'+money(pr+e)+'</b></button><div class="desglose">'+desglose()+'</div>'+
-        (Object.keys(st.extras).some(function(n){ return st.extras[n]>0; })?'':'<a href="#" id="upNo">'+(env&&falta?'No, gracias. Confirmar con envío de '+money(ENVIO_FIJO):'No, gracias. Confirmar así')+'</a>')+'</div></div>';
+        (Object.keys(st.extras).some(function(n){ return st.extras[n]>0; })?'':'<a href="#" id="upNo">'+(env&&falta?'No, gracias. Confirmar con envío de '+money(ENVIO_FIJO):'No, gracias. Confirmar así')+'</a>')+'<a href="#" id="upVolver" class="upvolver">← Volver a revisar mis datos</a></div></div>';
       ov.querySelectorAll('.uprow').forEach(function(r){
         var g=r.dataset.g, s2=r.querySelector('select');
         if(s2) s2.onchange=function(){ sel[g]=s2.value; pintar(); };
@@ -794,8 +813,9 @@ window.GDO = window.GDO || {};
       ov.querySelector('#upOk').onclick=function(){ ov.remove(); enviar(true); };
       ov.querySelector('#upLista').onclick=function(){ ov.style.display='none'; abrirLista(function(){ ov.style.display=''; pintar(); }); };
       var no=ov.querySelector('#upNo'); if(no) no.onclick=function(ev){ ev.preventDefault(); ov.remove(); enviar(true); };
+      ov.querySelector('#upVolver').onclick=function(ev){ ev.preventDefault(); ov.remove(); };
     }
-    ov.onclick=function(ev){ if(ev.target===ov){ ov.remove(); } };
+    /* tocar afuera ya no cierra el cartel */
     document.body.appendChild(ov); pintar();
   }
 

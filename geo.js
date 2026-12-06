@@ -1,6 +1,6 @@
 /* GDO Geo — módulo de geocodificación/autocompletado COMPARTIDO.
-   Copia EXACTA del que usa la mayorista (index.html). Google Maps + Georef AR.
-   Lo incluyen index.html (mayorista) y vista-minorista.html (minorista). */
+   UNA sola copia para toda la tienda: la cargan index.html (mayorista), vista-minorista, combo y suprema.
+   Google Maps + Georef AR. Ninguna página trae su propia versión (regla de Matias, 6-dic-2026). */
 /* ===== Google Maps Platform (geocodificación precisa) =====
    Mismo motor que la app de reparto. La clave está restringida por dominio
    (HTTP referrer) en la consola de Google: solo funciona desde
@@ -529,6 +529,13 @@ window.GDO = window.GDO || {};
     return +lat < latVias(+lng) ? m + ' Sur' : '';
   }
 
+  // El aviso para el cliente si ese punto cae donde no vamos; '' si se entrega.
+  function avisoSinEntrega(lat, lng, localidad) {
+    const sur = sinEntrega(lat, lng, localidad);
+    if (!sur) return '';
+    return sur === SIN_CIUDADELA ? 'Por ahora no entregamos en esa parte de Ciudadela (pasando la Autopista del Oeste) 🙏' : 'Por ahora no entregamos en ' + sur + ' (al sur de las vías del tren) 🙏';
+  }
+
   /* Vigila la dirección mientras el cliente la carga. Si eligió Castelar o Ituzaingó se le avisa que
      solo vamos al norte de las vías y, si la dirección cae al sur, no se deja enviar el pedido.
      La dirección se ubica ANTES de tocar "Enviar" (al elegirla o al salir del campo), porque el
@@ -556,8 +563,8 @@ window.GDO = window.GDO || {};
       // Con tope de 8 s: si el mapa no contesta, el pedido pasa igual (lo marca el panel).
       if (!p) { try { p = await Promise.race([geocode(dir + ' ' + loc, o.entre ? o.entre.value : ''), new Promise((ok) => setTimeout(() => ok(null), 8000))]); } catch (e) { p = null; } }
       if (n !== turno) return;
-      const sur = p && p.lat != null ? sinEntrega(p.lat, p.lng != null ? p.lng : p.lon, loc) : '';
-      if (sur) { msg = m === 'Ciudadela' ? 'Por ahora no entregamos en esa parte de Ciudadela (pasando la Autopista del Oeste) 🙏' : 'Por ahora no entregamos en ' + sur + ' (al sur de las vías del tren) 🙏'; mostrar(msg, true); }
+      const aviso = p && p.lat != null ? avisoSinEntrega(p.lat, p.lng != null ? p.lng : p.lon, loc) : '';
+      if (aviso) { msg = aviso; mostrar(msg, true); }
       else mostrar(info);
     }
     o.dir.addEventListener('change', () => revisar());
@@ -581,5 +588,5 @@ window.GDO = window.GDO || {};
     return 'Escribí tu dirección (calle y altura), esperá que aparezca la sugerencia abajo y tocala para elegirla.';
   }
 
-  GDO.Geo = { sinEntrega, vigilarEntrega, geocode, suggest, attachAutocomplete, locatePending, dirElegida };
+  GDO.Geo = { sinEntrega, avisoSinEntrega, vigilarEntrega, geocode, suggest, attachAutocomplete, locatePending, dirElegida };
 })();

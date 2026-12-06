@@ -6,8 +6,9 @@
    Antes cada página traía su copia de los feriados, los días sin envío, el corte de las 21,
    el nombre del producto, el timbre y las localidades: para cargar un feriado había que tocar 4 archivos.
 
-   Los listados de FERIADOS y SIN_ENVIO siguen repetidos en el bot (src/feriados.js): al cambiar
-   uno hay que cambiar el otro (todavía no leen del mismo lugar). */
+   FERIADOS y SIN_ENVIO: el bot de WhatsApp lee ESTAS dos tablas de este archivo (cada 10 min), ya no tiene
+   copia propia. Un feriado o un día de reparto completo se carga solo acá. No cambiarles el nombre ni el formato
+   ('AAAA-MM-DD': 'motivo') sin tocar src/feriados.js del bot. */
 window.GDO = window.GDO || {};
 (function () {
   // ---------- La lista (una sola: la hoja, por el Apps Script) ----------

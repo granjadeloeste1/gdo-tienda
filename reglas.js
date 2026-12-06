@@ -1,0 +1,111 @@
+/* ====== GDO — REGLAS COMPARTIDAS DE LA TIENDA ======
+   UNA sola copia de las reglas que usan todas las páginas de pedido (index, vista-minorista,
+   combo, suprema). Regla de Matias (6-dic-2026): una página nueva NO escribe su propia versión
+   de nada de esto; carga este archivo. Si algo anda mal, se corrige ACÁ.
+
+   Antes cada página traía su copia de los feriados, los días sin envío, el corte de las 21,
+   el nombre del producto, el timbre y las localidades: para cargar un feriado había que tocar 4 archivos.
+
+   Los listados de FERIADOS y SIN_ENVIO siguen repetidos en el bot (src/feriados.js): al cambiar
+   uno hay que cambiar el otro (todavía no leen del mismo lugar). */
+window.GDO = window.GDO || {};
+(function () {
+  // ---------- La lista (una sola: la hoja, por el Apps Script) ----------
+  var API = 'https://script.google.com/macros/s/AKfycbwH6JW35BRYcBk958OEr4sEvfVIfzgqzQeGwvz63xZYgukwxik8EsIego4d9O456bHURg/exec';
+
+  // Primero la lista en vivo (con un reintento si falla de una, sin esperar nunca más de 8 s por intento).
+  function pedirLista(quedan) {
+    var espera = new Promise(function (_, no) { setTimeout(function () { no(new Error('tiempo')); }, 8000); });
+    return Promise.race([fetch(API + '?lista=minorista&t=' + Date.now()).then(function (r) { return r.json(); }), espera]).catch(function (e) {
+      if (quedan <= 0 || e.message === 'tiempo') throw e;
+      return new Promise(function (r) { setTimeout(r, 1000); }).then(function () { return pedirLista(quedan - 1); });
+    });
+  }
+  // Si no llega (la vista previa de los anuncios de Instagram no la deja traer), la copia del propio sitio:
+  // la renueva una tarea cada 30 min (.github/workflows/copia-lista.yml) y vencida (24 h) no se usa: sin ella no hay precios.
+  function pedirCopia(e) {
+    return fetch('lista-minorista.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      if (!(Date.now() - d.generado < 24 * 3600e3)) throw e;
+      return d;
+    });
+  }
+  // { productos:[...], config:{...} } de la lista minorista: en vivo y, si no, la copia del sitio.
+  function listaMinorista() { return pedirLista(1).catch(pedirCopia); }
+
+  // Regla de Matias (15-nov-2026): milanesas crunch, patitas artesanales y albondigas se venden a 1 kg o desde 2 kg; el escalon de 5 kg no va.
+  function sinCincoKg(ps) { return ps.filter(function (p) { return !(/MILANES.*CRUN?CH|PATITAS ARTESANALES|ALB[OÓ]NDIGA/i.test(p.nombre || '') && /^5\s*kg$/i.test(String(p.variedad).trim())); }); }
+
+  /* El nombre tiene que decir QUÉ es el producto aunque se lea suelto (pedido, comanda, WhatsApp): en la lista,
+     las milanesas de soja, las hamburguesas veganas y los canelones traen el rubro solo en el título de la
+     sección ('RELLENA QUESO AZUL...'), y en el local se confundió con una milanesa de pollo rellena (20-nov-2026).
+     Misma regla en el bot (src/precios.js) y en Rutas (js/lista.js). */
+  function conRubro(n, rubro){ n=String(n||''); var R=String(rubro||'').toUpperCase(), N=n.toUpperCase(); if(/SOJA/.test(R) && !/SOJA/.test(N)) return 'MILANESA DE SOJA '+n; if(/VEGAN/.test(R) && !/HAMBURGUESA/.test(N)) return 'HAMBURGUESA VEGANA '+n.replace(/^\s*VEGANA\s+/i,''); if(/CANELON/.test(R) && !/CANELON/.test(N)) return 'CANELONES '+n; return n; }
+
+  // ---------- Fechas ----------
+  // Feriados: el local está CERRADO (no hay retiro ni envíos).
+  var FERIADOS = { '2026-11-09': 'visita del Papa', '2026-11-23': 'Día de la Soberanía', '2026-12-08': 'Inmaculada Concepción', '2026-12-25': 'Navidad',
+    '2027-01-01': 'Año Nuevo', '2027-02-08': 'Carnaval', '2027-02-09': 'Carnaval', '2027-03-24': 'Día de la Memoria', '2027-03-26': 'Viernes Santo', '2027-04-02': 'Malvinas',
+    '2027-05-01': 'Día del Trabajador', '2027-05-25': '25 de Mayo', '2027-06-20': 'Día de la Bandera', '2027-07-09': '9 de Julio', '2027-12-08': 'Inmaculada Concepción', '2027-12-25': 'Navidad' };
+  // Días SIN ENVÍOS: el local abre, pero el reparto de ese día ya está completo.
+  var SIN_ENVIO = { '2026-11-10': 'reparto completo', '2026-11-11': 'reparto completo', '2026-11-12': 'reparto completo', '2026-11-13': 'reparto completo', '2026-11-21': 'reparto completo', '2026-12-01': 'reparto completo', '2026-12-02': 'reparto completo', '2026-12-03': 'reparto completo', '2026-12-04': 'reparto completo', '2026-12-05': 'reparto completo' };
+  function isoFer(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // ¿Cerrado por feriado? (vale para el retiro en el local)
+  function esFeriado(d) { return !!FERIADOS[isoFer(d)]; }
+  // ¿Ese día no hay envío? (feriado o reparto completo)
+  function sinEnvio(d) { return !!(FERIADOS[isoFer(d)] || SIN_ENVIO[isoFer(d)]); }
+  // "Cerramos por feriado el lunes 9/11 (visita del Papa)." si hay alguno en los próximos 14 días.
+  function avisoFeriado() {
+    var N = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], d = new Date(), out = []; d.setHours(0, 0, 0, 0);
+    for (var i = 0; i < 14; i++) { var m = FERIADOS[isoFer(d)]; if (m) out.push('el ' + N[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + ' (' + m + ')'); d.setDate(d.getDate() + 1); }
+    return out.length ? 'Cerramos por feriado ' + out.join(', ') + '.' : '';
+  }
+  var DIA_IDX = { domingo: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6 };
+  function sinTilde(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase(); }
+  /* Próxima fecha (a las 00:00) de ese día de la semana, NUNCA hoy (24 hs de anticipación).
+     Corte de las 21 hs (regla de Matias, 19-nov-2026): hasta las 21 se pide para mañana; después, mañana ya no
+     se puede y ese día pasa a la semana siguiente. Hora de Argentina, no la del celular.
+     Si ese día no se entrega (feriado o reparto completo) va la semana siguiente, salvo `conFeriado`.
+     `noSeEntrega(fecha)` deja sumar otro motivo propio de la página (p. ej. suprema sin stock). */
+  function proxFechaDia(nombre, conFeriado, noSeEntrega) {
+    var di = DIA_IDX[sinTilde(nombre)]; if (di == null) return null;
+    var no = noSeEntrega || sinEnvio;
+    var b = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }));
+    var tarde = b.getHours() >= 21; b.setHours(0, 0, 0, 0);
+    var d = (di - b.getDay() + 7) % 7; if (d === 0) d = 7; else if (d === 1 && tarde) d = 8;
+    b.setDate(b.getDate() + d);
+    while (!conFeriado && no(b)) b.setDate(b.getDate() + 7);
+    return b;
+  }
+
+  // ---------- Dirección ----------
+  // El timbre/depto va en su campo y se suma al final de la dirección ("Calle 123 - Timbre/Dto 2").
+  function dirTimbre(d,t){ d=String(d||'').trim(); t=String(t||'').trim().replace(/^[-\s]+/,''); if(!d||!t) return d; if(!/^(timbre|tbre|dto|dpto|depto|departamento|piso|casa|ph|fondo|local|lote|uf)(?![a-z])/i.test(t)) t='Timbre/Dto '+t; return d+' - '+t; }
+  // El cliente elige su LOCALIDAD (no la zona): cada zona de la hoja es una lista de localidades
+  // separadas por coma ("HURLINGHAM, MORRIS, ..."). La zona se deduce de la localidad elegida.
+  var ACENTOS = { 'moron': 'Morón', 'ituzaingo': 'Ituzaingó', 'ramos mejia': 'Ramos Mejía', 'ciudad jardin': 'Ciudad Jardín', 'barrio altos de podesta': 'Barrio Altos de Podestá', 'podesta': 'Podestá', 'villa tesei': 'Villa Tesei' };
+  function nombreLoc(t) { var k = String(t || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return ACENTOS[k] || k.replace(/[a-zñ]+/g, function (w) { return /^(de|del|y)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1); }); }
+  function localidadesReparto(zonas) { var out = [];
+    (zonas || []).forEach(function (z, zi) { String(z.nombre || '').split(/\s*,\s*/).filter(Boolean).forEach(function (l) { out.push({ nombre: nombreLoc(l), zi: zi }); }); });
+    return out.sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }); }
+
+  // ---------- Pedido ----------
+  // Identificador del pedido: imposible de adivinar (crypto); si el navegador no lo tiene, uno largo al azar.
+  function nid() {
+    try {
+      if (window.crypto && crypto.getRandomValues) {
+        var a = new Uint8Array(16); crypto.getRandomValues(a);
+        var s = ''; for (var i = 0; i < a.length; i++) { s += ('0' + a[i].toString(36)).slice(-2); }
+        return 'p_' + s;
+      }
+    } catch (e) {}
+    return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+  }
+
+  GDO.Reglas = {
+    API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro,
+    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
+    DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
+    dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,
+  };
+})();

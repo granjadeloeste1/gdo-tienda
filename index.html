@@ -313,6 +313,9 @@ td.l{color:#3a4048}
      El preconnect deja lista la conexion a Firestore antes de que haga falta. -->
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="stylesheet" href="promos.css?v=3">
+<script src="reglas.js?v=1"></script>
+<script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
+var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas.esFeriado, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid;</script>
 <script src="preparaciones.js?v=2"></script>
 <script src="pedidos-pendientes.js?v=1"></script>
 <script src="descuentos.js?v=3"></script>
@@ -393,7 +396,7 @@ td.l{color:#3a4048}
       </a>
     </div>
     <p style="margin:22px 0 0;font:12px system-ui,'Segoe UI',Arial,sans-serif;color:#9a9a9a;line-height:1.5">
-      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.7<br>Todos los derechos reservados
+      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.8<br>Todos los derechos reservados
     </p>
   </div>
   <a class="wa" style="z-index:100001" href="https://wa.me/5491135800164" target="_blank" rel="noopener" aria-label="WhatsApp">
@@ -452,14 +455,14 @@ if(window.VEND){
   <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
 </a>
 <script>
-var API ="https://script.google.com/macros/s/AKfycbwH6JW35BRYcBk958OEr4sEvfVIfzgqzQeGwvz63xZYgukwxik8EsIego4d9O456bHURg/exec";
+var API =GDO.Reglas.API;
 // Los combos son solo minoristas: en la lista mayorista no se muestran aunque la hoja tenga precio.
 // Productos OCULTOS hasta nuevo aviso (no se muestran ni se pueden pedir). Mismo listado que
 // vista-minorista.html y que el bot (src/precios.js, OCULTOS). Para volver a mostrarlos, vaciar la lista.
 var OCULTOS = [/TEQUE/i, /ORIGINAL SIMPLE CON SAL/i];
 function oculto(n){ return OCULTOS.some(function(re){ return re.test(n||""); }); }
 /* El nombre tiene que decir QUÉ es el producto aunque se lea suelto (pedido, comanda, WhatsApp): en la lista, las milanesas de soja, las hamburguesas veganas y los canelones traen el rubro solo en el título de la sección ('RELLENA QUESO AZUL...'), y en el local se confundió con una milanesa de pollo rellena (20-nov-2026). Misma función en vista-minorista, index, suprema, combo, el bot (src/precios.js) y Rutas (js/lista.js). */
-function conRubro(n, rubro){ n=String(n||''); var R=String(rubro||'').toUpperCase(), N=n.toUpperCase(); if(/SOJA/.test(R) && !/SOJA/.test(N)) return 'MILANESA DE SOJA '+n; if(/VEGAN/.test(R) && !/HAMBURGUESA/.test(N)) return 'HAMBURGUESA VEGANA '+n.replace(/^\s*VEGANA\s+/i,''); if(/CANELON/.test(R) && !/CANELON/.test(N)) return 'CANELONES '+n; return n; }
+
 function sinCombos(d){
   return (d||[]).filter(function(s){ return !/^\s*COMBOS?\b/i.test(s.title||""); }).map(function(s){
     var o={}; for(var k in s) o[k]=s[k];
@@ -1012,17 +1015,11 @@ function franjasDe(iso){
   return franjas().filter(function(f){ return f.ini>=min; });
 }
 // ====== Feriados: el local está CERRADO (no hay retiro ni envíos). Mismo listado que el bot (src/feriados.js). ======
-var FERIADOS={'2026-11-09':'visita del Papa','2026-11-23':'Día de la Soberanía','2026-12-08':'Inmaculada Concepción','2026-12-25':'Navidad',
-  '2027-01-01':'Año Nuevo','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-24':'Día de la Memoria','2027-03-26':'Viernes Santo','2027-04-02':'Malvinas',
-  '2027-05-01':'Día del Trabajador','2027-05-25':'25 de Mayo','2027-06-20':'Día de la Bandera','2027-07-09':'9 de Julio','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'};
-function isoFer(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function esFeriado(d){ return !!FERIADOS[isoFer(d)]; }
+
+
+
 // "Cerramos por feriado el lunes 9/11 (visita del Papa)." si hay alguno en los próximos 14 días.
-function avisoFeriado(){
-  var N=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], d=new Date(), out=[]; d.setHours(0,0,0,0);
-  for(var i=0;i<14;i++){ var m=FERIADOS[isoFer(d)]; if(m) out.push('el '+N[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' ('+m+')'); d.setDate(d.getDate()+1); }
-  return out.length ? 'Cerramos por feriado '+out.join(', ')+'.' : '';
-}
+
 function diasRetiro(){
   var hoy=new Date(); hoy.setHours(0,0,0,0);
   var c=new Date(hoy);
@@ -1091,7 +1088,7 @@ function pintarHorarios(){
 }
 
 // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
-function dirTimbre(d,t){ d=String(d||'').trim(); t=String(t||'').trim().replace(/^[-\s]+/,''); if(!d||!t) return d; if(!/^(timbre|tbre|dto|dpto|depto|departamento|piso|casa|ph|fondo|local|lote|uf)(?![a-z])/i.test(t)) t='Timbre/Dto '+t; return d+' - '+t; }
+
 function saveForm(){ try{ localStorage.setItem("gdo_form", JSON.stringify({ n:val("cName"), t:val("cTel"), a:val("cAddr"), l:val("cLoc"), e:val("cEntre"), tb:val("cTimbre"), p:val("cPay"), o:val("cNotes"), g:geoCoords, dr:diaRetiro, hr:horaRetiro, fa:val("cFant"), rs:val("cRS"), cu:val("cCuit"), em:val("cMail") })); }catch(e){} }
 function restoreForm(){
   // OJO: nada de `return` acá adentro — al final hay que pintar los días de retiro.
@@ -2306,16 +2303,7 @@ window.GDO = window.GDO || {};
   // manda por WhatsApp lleva este ID; si fuera corto/predecible, un tercero
   // podria adivinarlo y leer los datos del cliente. crypto da 128 bits de azar;
   // si no esta (navegadores muy viejos), caemos a Math.random combinado.
-  function nid(){
-    try{
-      if(window.crypto && crypto.getRandomValues){
-        var a=new Uint8Array(16); crypto.getRandomValues(a);
-        var s=''; for(var i=0;i<a.length;i++){ s+=('0'+a[i].toString(36)).slice(-2); }
-        return 'p_'+s;
-      }
-    }catch(e){}
-    return 'p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12);
-  }
+  
   function val2(id){ var e=document.getElementById(id); return e?e.value:''; }
   var picked=null;
   // Solo hay envío con link de vendedor. Si la dirección ubicada cae del lado donde no

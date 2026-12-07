@@ -1,6 +1,6 @@
-// Guarda en el sitio una copia de la lista minorista. La usa combo.html cuando no puede traer la lista
+// Guarda en el sitio una copia de la lista minorista. La usan las páginas de pedido (reglas.js) cuando no pueden traer la lista
 // en vivo (la vista previa de los anuncios de Instagram no la deja traer). Solo escribe si cambió algo o
-// si la copia tiene más de 6 horas: combo.html no acepta copias de más de 24 horas.
+// si la copia tiene más de 6 horas: las páginas no aceptan copias de más de 24 horas.
 const fs = require('fs');
 const API = 'https://script.google.com/macros/s/AKfycbwH6JW35BRYcBk958OEr4sEvfVIfzgqzQeGwvz63xZYgukwxik8EsIego4d9O456bHURg/exec?lista=minorista';
 const ARCHIVO = 'lista-minorista.json';

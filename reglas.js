@@ -43,6 +43,42 @@ window.GDO = window.GDO || {};
      Misma regla en el bot (src/precios.js) y en Rutas (js/lista.js). */
   function conRubro(n, rubro){ n=String(n||''); var R=String(rubro||'').toUpperCase(), N=n.toUpperCase(); if(/SOJA/.test(R) && !/SOJA/.test(N)) return 'MILANESA DE SOJA '+n; if(/VEGAN/.test(R) && !/HAMBURGUESA/.test(N)) return 'HAMBURGUESA VEGANA '+n.replace(/^\s*VEGANA\s+/i,''); if(/CANELON/.test(R) && !/CANELON/.test(N)) return 'CANELONES '+n; return n; }
 
+  /* NOMBRE AL PÚBLICO (lista minorista). La hoja trae el nombre mayorista, con el armado de la caja
+     ("X 6 KG (6X1KG)", "X 5 KG", "X 15 KG (6 X 2,5 KG)"). Regla de Matias (7-dic-2026): el nombre es SOLO el
+     producto; la presentación va únicamente cuando lo que se vende ES la caja o la bolsa. Si se vende por kg
+     no puede decir "X 5 KG" al lado del precio de 1 kg.
+     Estaba solo en vista-minorista.html: el bot y la página de la suprema mostraban el nombre crudo.
+     Ahora es esta y la usan las páginas y el bot (src/tienda.js → nombresMinorista). */
+  function nombreMin(n, variedad) {
+    n = String(n || '').replace(/\s+/g, ' ').trim();
+    if (/caja|bolsa/i.test(variedad || '')) return n;
+    n = n.replace(/\s*(?:X\s*)?[\d.,]+\s*(?:KG|UNIDADES|UNI)?\s*\(\s*\d+\s*X\s*[\d.,]+\s*(?:KG|UNI\w*)?\s*\)/i, '')
+         .replace(/\s*\(\s*\d+\s*PAQUETES\s*\)/i, '');
+    // Si se vende por kg, el tamaño ya lo dice la variedad (1 kg, 5 kg): no va en el nombre.
+    if (/^\s*[\d.,]+\s*kg/i.test(variedad || '')) n = n.replace(/\s*X\s*[\d.,]+\s*KG\b/i, '');
+    // RETAIL y GRANEL son términos del mayorista: al público no le dicen nada.
+    n = n.replace(/\s*\b(?:RETAIL|GRANEL)\b/gi, '');
+    return n.replace(/\s+/g, ' ').trim();
+  }
+  /* Limpia los nombres de toda la lista minorista (y les pone el rubro). El nombre es la clave del carrito y
+     del pedido: si al limpiarlo dos productos distintos quedan iguales, se les agrega la marca del rubro
+     (el medallón con jamón y queso de Bas Frost y el de Grangys); y si son del MISMO rubro (el batter de
+     5 kg y el de 1 kg) vuelven al nombre de la hoja, que es lo único que los distingue. */
+  function limpiarNombres(ps) {
+    var orig = {};
+    ps.forEach(function (p) { p._o = String(p.nombre || '').replace(/\s+/g, ' ').trim(); p._r = p.cat + ' ' + (p.sub || ''); p.nombre = conRubro(nombreMin(p.nombre, p.variedad), p._r); (orig[p.nombre] = orig[p.nombre] || {})[p._o] = p.cat; });
+    ps.forEach(function (p) {
+      var o = orig[p.nombre], ks = Object.keys(o);
+      if (ks.length > 1) {
+        var cats = {}; ks.forEach(function (k) { cats[o[k]] = 1; });
+        if (Object.keys(cats).length < ks.length) p.nombre = conRubro(p._o, p._r);
+        else { var m = String(p.cat || '').replace(/^CONGELADOS\s+/i, '').trim(); if (m && p.nombre.toUpperCase().indexOf(m.toUpperCase()) < 0) p.nombre += ' ' + m; }
+      }
+      delete p._o; delete p._r;
+    });
+    return ps;
+  }
+
   // ---------- Fechas ----------
   // Feriados: el local está CERRADO (no hay retiro ni envíos).
   var FERIADOS = { '2026-11-09': 'visita del Papa', '2026-11-23': 'Día de la Soberanía', '2026-12-08': 'Inmaculada Concepción', '2026-12-25': 'Navidad',
@@ -111,7 +147,7 @@ window.GDO = window.GDO || {};
   }
 
   GDO.Reglas = {
-    API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro,
+    API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres,
     FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
     DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
     dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,

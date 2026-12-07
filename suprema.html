@@ -260,7 +260,7 @@ window.GDO = window.GDO || {};
   setTimeout(function(){ settle(true); }, 3500);
 })();
 </script>
-<script src="reglas.js?v=2"></script>
+<script src="reglas.js?v=3"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
 <script src="geo.js?v=9"></script>
@@ -268,7 +268,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.36';
+  var VERSION='suprema v1.37';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/TEQUE/i, /ORIGINAL SIMPLE CON SAL/i];
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -365,7 +365,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   // Regla de Matias (15-nov-2026): milanesas crunch, patitas artesanales y albondigas se venden a 1 kg o desde 2 kg; el escalon de 5 kg no va.
   
   GDO.Reglas.listaMinorista().then(function(d){
-    CFG=d.config||{}; var ps=sinCincoKg((d.productos||[]).filter(function(p){ return !OCULTOS.some(function(re){ return re.test(p.nombre||""); }); })); ps.forEach(function(p){ p.nombre=conRubro(p.nombre, p.cat+" "+(p.sub||"")); });
+    CFG=d.config||{}; var ps=sinCincoKg((d.productos||[]).filter(function(p){ return !OCULTOS.some(function(re){ return re.test(p.nombre||""); }); })); GDO.Reglas.limpiarNombres(ps);
     // La caja de la hoja (categoría SUPREMA CONGELADA, variedad "1 caja"): precio y nombre en vivo.
     COMBO=ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat); })[0]||null; FIN=COMBO; AHORRO=null;
     st.supera=CFG.envioGratis&&COMBO&&COMBO.precio>=CFG.envioGratisDesde;

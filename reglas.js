@@ -6,9 +6,10 @@
    Antes cada página traía su copia de los feriados, los días sin envío, el corte de las 21,
    el nombre del producto, el timbre y las localidades: para cargar un feriado había que tocar 4 archivos.
 
-   FERIADOS y SIN_ENVIO: el bot de WhatsApp lee ESTAS dos tablas de este archivo (cada 10 min), ya no tiene
-   copia propia. Un feriado o un día de reparto completo se carga solo acá. No cambiarles el nombre ni el formato
-   ('AAAA-MM-DD': 'motivo') sin tocar src/feriados.js del bot. */
+   EL BOT DE WHATSAPP LEE ESTE ARCHIVO (cada 10 min) y ya no tiene copia propia de: FERIADOS, SIN_ENVIO,
+   SUPREMA_DESDE y conRubro. Un feriado, un día de reparto completo o la falta de suprema se cargan solo acá.
+   No cambiarles el nombre ni el formato ('AAAA-MM-DD': 'motivo'; conRubro(nombre, rubro) → texto) sin tocar
+   src/tienda.js del bot. Rutas (gdo-reparto/js/lista.js) tiene copia de conRubro: el bot avisa si da distinto. */
 window.GDO = window.GDO || {};
 (function () {
   // ---------- La lista (una sola: la hoja, por el Apps Script) ----------
@@ -54,6 +55,12 @@ window.GDO = window.GDO || {};
   function esFeriado(d) { return !!FERIADOS[isoFer(d)]; }
   // ¿Ese día no hay envío? (feriado o reparto completo)
   function sinEnvio(d) { return !!(FERIADOS[isoFer(d)] || SIN_ENVIO[isoFer(d)]); }
+  // SUPREMA SIN STOCK: si falta, la fecha ('AAAA-MM-DD') desde la que se vuelve a entregar; '' = hay, todo normal.
+  // Se siguen tomando pedidos de suprema, pero para ese día o después (página de la suprema y bot). Se apaga sola al llegar la fecha.
+  // (18-nov-2026 se usó con '2026-11-20'.)
+  var SUPREMA_DESDE = '';
+  // ¿Ese día todavía no hay suprema para entregar?
+  function sinSuprema(d) { return !!SUPREMA_DESDE && isoFer(d) < SUPREMA_DESDE; }
   // "Cerramos por feriado el lunes 9/11 (visita del Papa)." si hay alguno en los próximos 14 días.
   function avisoFeriado() {
     var N = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], d = new Date(), out = []; d.setHours(0, 0, 0, 0);
@@ -105,7 +112,7 @@ window.GDO = window.GDO || {};
 
   GDO.Reglas = {
     API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro,
-    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
+    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
     DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
     dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,
   };

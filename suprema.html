@@ -260,10 +260,10 @@ window.GDO = window.GDO || {};
   setTimeout(function(){ settle(true); }, 3500);
 })();
 </script>
-<script src="reglas.js?v=1"></script>
+<script src="reglas.js?v=2"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
-<script src="geo.js?v=7"></script>
+<script src="geo.js?v=8"></script>
 <script src="pedidos-pendientes.js?v=1"></script>
 <script src="preparaciones.js?v=5"></script>
 <script>
@@ -314,12 +314,11 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   
   // Días SIN ENVÍOS: el local abre, pero el reparto de ese día ya está completo. Mismo listado que el bot (src/feriados.js, SIN_ENVIO).
   
-  // SIN STOCK de suprema (Matias, 18-nov-2026): se entrega desde el viernes 20/11. Mismo dato que el bot (src/stock.js, SUPREMA).
-  var SIN_STOCK={'2026-11-19':1};
+  // SIN STOCK de suprema: el dato está en reglas.js (SUPREMA_DESDE), el mismo que lee el bot.
   
-  function esFeriado(d){ return GDO.Reglas.sinEnvio(d) || !!SIN_STOCK[isoFer(d)]; }
+  function esFeriado(d){ return GDO.Reglas.sinEnvio(d) || GDO.Reglas.sinSuprema(d); }
   function proxFechaDia(n,conFeriado){ return GDO.Reglas.proxFechaDia(n,conFeriado,esFeriado); }
-  function etqNo(d){ return FERIADOS[isoFer(d)] ? 'Feriado' : SIN_STOCK[isoFer(d)] ? 'Sin stock' : 'Completo'; }
+  function etqNo(d){ return FERIADOS[isoFer(d)] ? 'Feriado' : GDO.Reglas.sinSuprema(d) ? 'Sin stock' : 'Completo'; }
   // "Cerramos por feriado el lunes 9/11 (visita del Papa)." si hay alguno en los próximos 14 días.
   
   

@@ -89,8 +89,12 @@ window.GDO = window.GDO || {};
   function isoFer(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   // ¿Cerrado por feriado? (vale para el retiro en el local)
   function esFeriado(d) { return !!FERIADOS[isoFer(d)]; }
-  // ¿Ese día no hay envío? (feriado o reparto completo)
-  function sinEnvio(d) { return !!(FERIADOS[isoFer(d)] || SIN_ENVIO[isoFer(d)]); }
+  // Días SIN ENVÍOS SOLO PARA ALGUNAS LOCALIDADES: ese día el reparto no va para ahí; el resto entrega normal.
+  // 'AAAA-MM-DD' → lista de localidades, escritas como en la hoja (da igual mayúsculas y tildes). El bot también la lee.
+  var SIN_ENVIO_LOC = { '2026-12-10': ['Ramos Mejía', 'Ciudadela'] };
+  function sinEnvioLoc(d, loc) { var l = SIN_ENVIO_LOC[isoFer(d)], n = sinTilde(loc); return !!(n && l && l.some(function (x) { return sinTilde(x) === n; })); }
+  // ¿Ese día no hay envío? (feriado, reparto completo o, si se pasa la localidad, sin reparto para esa localidad)
+  function sinEnvio(d, loc) { return !!(FERIADOS[isoFer(d)] || SIN_ENVIO[isoFer(d)] || sinEnvioLoc(d, loc)); }
   // SUPREMA SIN STOCK: si falta, la fecha ('AAAA-MM-DD') desde la que se vuelve a entregar; '' = hay, todo normal.
   // Se siguen tomando pedidos de suprema, pero para ese día o después (página de la suprema y bot). Se apaga sola al llegar la fecha.
   // (18-nov-2026 se usó con '2026-11-20'.)
@@ -148,7 +152,7 @@ window.GDO = window.GDO || {};
 
   GDO.Reglas = {
     API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres,
-    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
+    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
     DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
     dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,
   };

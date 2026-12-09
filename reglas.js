@@ -60,13 +60,23 @@ window.GDO = window.GDO || {};
     n = n.replace(/\s*\b(?:RETAIL|GRANEL)\b/gi, '');
     return n.replace(/\s+/g, ' ').trim();
   }
+  /* EL PAQUETE SUELTO DICE CUÁNTO TRAE (pedido de Matias, 9-dic-2026). La hoja dice "1 Paquete" y el tamaño
+     está solo en el armado de la caja del nombre mayorista ("X 15 KG (6 X 2,5 KG)"), que al público se le saca:
+     quedaba "Papa bastón · 1 u." y nadie sabía de cuánto era. Ahora la variedad es "Paquete de 2,5 kg".
+     La llaman las PÁGINAS después de limpiarNombres, que deja el tamaño del paquete en p.paq ("2,5"). */
+  function paqueteConPeso(ps) {
+    ps.forEach(function (p) {
+      if (p.paq && /^\s*(?:1\s*)?paquete\s*$/i.test(p.variedad || '')) p.variedad = 'Paquete de ' + p.paq + ' kg';
+    });
+    return ps;
+  }
   /* Limpia los nombres de toda la lista minorista (y les pone el rubro). El nombre es la clave del carrito y
      del pedido: si al limpiarlo dos productos distintos quedan iguales, se les agrega la marca del rubro
      (el medallón con jamón y queso de Bas Frost y el de Grangys); y si son del MISMO rubro (el batter de
      5 kg y el de 1 kg) vuelven al nombre de la hoja, que es lo único que los distingue. */
   function limpiarNombres(ps) {
     var orig = {};
-    ps.forEach(function (p) { p._o = String(p.nombre || '').replace(/\s+/g, ' ').trim(); p._r = p.cat + ' ' + (p.sub || ''); p.nombre = conRubro(nombreMin(p.nombre, p.variedad), p._r); (orig[p.nombre] = orig[p.nombre] || {})[p._o] = p.cat; });
+    ps.forEach(function (p) { p._o = String(p.nombre || '').replace(/\s+/g, ' ').trim(); p._r = p.cat + ' ' + (p.sub || ''); var mq = /\(\s*\d+\s*X\s*([\d.,]+)\s*KG\s*\)/i.exec(p._o); if (mq) p.paq = mq[1].replace('.', ','); p.nombre = conRubro(nombreMin(p.nombre, p.variedad), p._r); (orig[p.nombre] = orig[p.nombre] || {})[p._o] = p.cat; });
     ps.forEach(function (p) {
       var o = orig[p.nombre], ks = Object.keys(o);
       if (ks.length > 1) {
@@ -151,7 +161,7 @@ window.GDO = window.GDO || {};
   }
 
   GDO.Reglas = {
-    API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres,
+    API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres, paqueteConPeso: paqueteConPeso,
     FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
     DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
     dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,

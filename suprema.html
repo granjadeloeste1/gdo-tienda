@@ -260,7 +260,7 @@ window.GDO = window.GDO || {};
   setTimeout(function(){ settle(true); }, 3500);
 })();
 </script>
-<script src="reglas.js?v=5"></script>
+<script src="reglas.js?v=6"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
 <script src="geo.js?v=9"></script>
@@ -268,7 +268,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.38';
+  var VERSION='suprema v1.39';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/TEQUE/i, /ORIGINAL SIMPLE CON SAL/i];
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -365,7 +365,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   // Regla de Matias (15-nov-2026): milanesas crunch, patitas artesanales y albondigas se venden a 1 kg o desde 2 kg; el escalon de 5 kg no va.
   
   GDO.Reglas.listaMinorista().then(function(d){
-    CFG=d.config||{}; var ps=sinCincoKg((d.productos||[]).filter(function(p){ return !OCULTOS.some(function(re){ return re.test(p.nombre||""); }); })); GDO.Reglas.limpiarNombres(ps);
+    CFG=d.config||{}; var ps=sinCincoKg((d.productos||[]).filter(function(p){ return !OCULTOS.some(function(re){ return re.test(p.nombre||""); }); })); GDO.Reglas.limpiarNombres(ps); GDO.Reglas.paqueteConPeso(ps);
     // La caja de la hoja (categoría SUPREMA CONGELADA, variedad "1 caja"): precio y nombre en vivo.
     COMBO=ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat); })[0]||null; FIN=COMBO; AHORRO=null;
     st.supera=CFG.envioGratis&&COMBO&&COMBO.precio>=CFG.envioGratisDesde;
@@ -377,7 +377,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       var noms=[];
       ps.filter(g[1]).forEach(function(p){
         var e=EXTRA[p.nombre];
-        if(!e){ e=EXTRA[p.nombre]={ nombre:p.nombre, label:cap(String(p.nombre).replace(/\s+X\s+(KG|UNIDAD)$/i,'').replace(/\s+/g,' ')).replace(/^Maple b1$/,'Maple de huevos'), vars:[] }; noms.push(p.nombre); }
+        if(!e){ e=EXTRA[p.nombre]={ nombre:p.nombre, label:cap(String(p.nombre).replace(/\s+X\s+(KG|UNIDAD)$/i,'').replace(/\s+/g,' ')).replace(/^Maple b1$/,'Maple de huevos')+conPaq(p.variedad), vars:[] }; noms.push(p.nombre); }
         e.vars.push({ variedad:p.variedad, precio:p.precio });
       });
       noms.forEach(function(n){
@@ -400,7 +400,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
         if(!EXTRA[n]) EXTRA[n]={ nombre:n, label:label, vars:it.vars, porKg:true, tiers:it.vars.map(function(v,i){ return { min:kg[i], perkg:v.precio }; }).sort(function(a,b){ return a.min-b.min; }), min:/MILANES/i.test(cat+' '+it.p.sub)?2:1 };
         keys.push(n);
       } else if(it.vars.length===1){
-        if(!EXTRA[n]) EXTRA[n]={ nombre:n, label:label, vars:it.vars, porKg:false, min:1 };
+        if(!EXTRA[n]) EXTRA[n]={ nombre:n, label:label+conPaq(it.vars[0].variedad), vars:it.vars, porKg:false, min:1 };
         keys.push(n);
       } else it.vars.forEach(function(v){ var k=n+'||'+v.variedad; EXTRA[k]={ nombre:n, label:label+' · '+cap(v.variedad), vars:[v], porKg:false, min:1 }; keys.push(k); });
       if(catIdx[cat]==null){ catIdx[cat]=CATS.length; CATS.push({ cat:cap(cat), keys:[] }); }
@@ -426,7 +426,9 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   function productos(){ return sub()+extrasTotal(); }
   function envio(){ if(st.modo!=='envio') return 0; if(CFG.envioGratis && productos()>=CFG.envioGratisDesde) return 0; return ENVIO_FIJO; }
   function desglose(){ var pr=productos(), e=envio(); return st.modo==='envio' ? 'Productos <b>'+money(pr)+'</b> + envío '+(e?'<b>'+money(e)+'</b>':'<b>sin cargo</b>')+' = <b>'+money(pr+e)+'</b>' : 'Productos <b>'+money(pr)+'</b> · retiro en el local'; }
-  function uniExtra(e,q){ return e.porKg?q+' kg':q+' u.'; }
+  // El paquete suelto lleva su tamaño en el nombre ("· paquete de 2,5 kg") y se cuenta en paquetes, no en "u.".
+  function conPaq(v){ return /^paquete de /i.test(v||'')?' · '+String(v).toLowerCase():''; }
+  function uniExtra(e,q){ return e.porKg?q+' kg':(/^paquete de /i.test((e.vars[0]||{}).variedad||'')?q+(q===1?' paquete':' paquetes'):q+' u.'); }
   function precioTxt(x,q){ return x.porKg?money(precioExtra(x,Math.max(q,x.min)))+' el kg'+(x.tiers.length>1?' · baja llevando más':''):money(x.vars[0].precio)+(/^unidad$/i.test(x.vars[0].variedad||'unidad')?' c/u':' por '+String(x.vars[0].variedad).toLowerCase().replace(/^\d+\s*/,'').replace(/s$/,'')); }
   function sumarUno(k,d){ var x=EXTRA[k], q=st.extras[k]||0; q = d>0 ? (q?q+1:x.min) : (q>x.min?q-1:0); if(q) st.extras[k]=q; else delete st.extras[k]; upd(); }
   // Lista completa de la tienda adentro de la página: lo que se suma va al MISMO pedido del combo.

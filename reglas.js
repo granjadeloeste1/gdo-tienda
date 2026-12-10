@@ -95,7 +95,7 @@ window.GDO = window.GDO || {};
     '2027-01-01': 'Año Nuevo', '2027-02-08': 'Carnaval', '2027-02-09': 'Carnaval', '2027-03-24': 'Día de la Memoria', '2027-03-26': 'Viernes Santo', '2027-04-02': 'Malvinas',
     '2027-05-01': 'Día del Trabajador', '2027-05-25': '25 de Mayo', '2027-06-20': 'Día de la Bandera', '2027-07-09': '9 de Julio', '2027-12-08': 'Inmaculada Concepción', '2027-12-25': 'Navidad' };
   // Días SIN ENVÍOS: el local abre, pero el reparto de ese día ya está completo.
-  var SIN_ENVIO = { '2026-11-10': 'reparto completo', '2026-11-11': 'reparto completo', '2026-11-12': 'reparto completo', '2026-11-13': 'reparto completo', '2026-11-21': 'reparto completo', '2026-12-01': 'reparto completo', '2026-12-02': 'reparto completo', '2026-12-03': 'reparto completo', '2026-12-04': 'reparto completo', '2026-12-05': 'reparto completo', '2026-12-09': 'reparto completo' };
+  var SIN_ENVIO = { '2026-11-10': 'reparto completo', '2026-11-11': 'reparto completo', '2026-11-12': 'reparto completo', '2026-11-13': 'reparto completo', '2026-11-21': 'reparto completo', '2026-12-01': 'reparto completo', '2026-12-02': 'reparto completo', '2026-12-03': 'reparto completo', '2026-12-04': 'reparto completo', '2026-12-05': 'reparto completo', '2026-12-09': 'reparto completo', '2026-12-11': 'reparto completo' };
   function isoFer(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   // ¿Cerrado por feriado? (vale para el retiro en el local)
   function esFeriado(d) { return !!FERIADOS[isoFer(d)]; }

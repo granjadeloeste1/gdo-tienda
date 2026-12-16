@@ -459,7 +459,7 @@ var API =GDO.Reglas.API;
 // Los combos son solo minoristas: en la lista mayorista no se muestran aunque la hoja tenga precio.
 // Productos OCULTOS hasta nuevo aviso (no se muestran ni se pueden pedir). Mismo listado que
 // vista-minorista.html y que el bot (src/precios.js, OCULTOS). Para volver a mostrarlos, vaciar la lista.
-var OCULTOS = [/TEQUE/i, /ORIGINAL SIMPLE CON SAL/i];
+var OCULTOS = [/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
 function oculto(n){ return OCULTOS.some(function(re){ return re.test(n||""); }); }
 /* El nombre tiene que decir QUÉ es el producto aunque se lea suelto (pedido, comanda, WhatsApp): en la lista, las milanesas de soja, las hamburguesas veganas y los canelones traen el rubro solo en el título de la sección ('RELLENA QUESO AZUL...'), y en el local se confundió con una milanesa de pollo rellena (20-nov-2026). Misma función en vista-minorista, index, suprema, combo, el bot (src/precios.js) y Rutas (js/lista.js). */
 

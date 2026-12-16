@@ -1119,7 +1119,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   
     // La regla del nombre al público (sin "X 5 KG" si se vende por kg) es UNA: GDO.Reglas.limpiarNombres (reglas.js).
     // Productos OCULTOS hasta nuevo aviso. Mismo listado que index.html y que el bot (src/precios.js, OCULTOS).
-    var OCULTOS=[/TEQUE/i, /ORIGINAL SIMPLE CON SAL/i];
+    var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
     var limpiarNombres = GDO.Reglas.limpiarNombres;
     // Regla de Matias (15-nov-2026): milanesas crunch, patitas artesanales y albondigas se venden a 1 kg o desde 2 kg; el escalon de 5 kg no va.
     

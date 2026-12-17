@@ -733,19 +733,26 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       L.push('💰 *TOTAL: '+money(total)+'*','━━━━━━━━━━━━━━','','_El pedido será confirmado por un miembro del equipo en horario comercial para acordar la entrega o retiro según corresponda._');
       if(DEL_ANUNCIO) L.push('','📣 Vi el anuncio: Suprema en caja 10 kg');
       var wa='https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n'));
-      if(!falloPago){
-        var waTab=null; try{ waTab=window.open(wa,'_blank'); }catch(err){ waTab=null; }
-        if(!waTab) setTimeout(function(){ location.href=wa; },2500);
-      }
+      // 17-dic-2026 (caso Sandra Elizabeth): PRIMERO se guarda y DESPUÉS se va a WhatsApp con el botón
+      // de abajo (un toque del cliente: ningún navegador lo bloquea). Abrir WhatsApp solo en el mismo
+      // toque congelaba la página en el navegador de Instagram y el pedido no llegaba a Rutas.
       window.scrollTo(0,0);
-      app.innerHTML=TOP+'<div class="ok"><div class="ic">✓</div><h1>Pedido enviado, '+esc(nom.split(' ')[0])+'.</h1>'+
-        '<p>Mandalo por WhatsApp y te lo confirmamos por ahí. '+(esEnv?'Entrega: <b>'+esc(st.dia)+' '+esc(st.diaF)+'</b>.':'Retiro en <b>'+esc(CFG.sucursal)+'</b>.')+'</p>'+
+      app.innerHTML=TOP+'<div class="ok"><div class="ic">🐔</div><h1>Registrando tu pedido…</h1><p>Un segundito, no cierres esta página.</p></div>';
+      var listo=false;
+      var mostrar=function(){ if(listo) return; listo=true; pantallaOk(); };
+      setTimeout(mostrar, 8000);
+      Promise.resolve(guardado).then(mostrar, mostrar);
+      function pantallaOk(){
+      window.scrollTo(0,0);
+      app.innerHTML=TOP+'<div class="ok"><div class="ic">✓</div><h1>¡Listo, '+esc(nom.split(' ')[0])+'! Último paso.</h1>'+
+        '<p>Tocá el botón y <b>enviá el mensaje</b> por WhatsApp; te lo confirmamos por ahí. '+(esEnv?'Entrega: <b>'+esc(st.dia)+' '+esc(st.diaF)+'</b>.':'Retiro en <b>'+esc(CFG.sucursal)+'</b>.')+'</p>'+
         '<div class="card sum"><div class="ln"><span>'+st.cant+' × '+nombreCombo()+'</span><span>'+money(s)+'</span></div>'+
           extras.map(function(n){ var x=EXTRA[n], q=st.extras[n]; return '<div class="ln"><span>'+esc(x.label)+' · '+uniExtra(x,q)+'</span><span>'+money(precioExtra(x,q)*q)+'</span></div>'; }).join('')+
           (esEnv?'<div class="ln"><span>Envío</span><span>'+(e===0?'Sin cargo':money(e))+'</span></div>':'')+'<div class="ln big"><span>Total</span><span>'+money(total)+'</span></div></div>'+
         (falloPago?'<p style="font-size:14px;color:#6d665e">No pudimos abrir el pago online en este momento. Tu pedido quedó tomado igual: '+esc(textoPago(pago, esEnv)).replace(/^./,function(c){ return c.toLowerCase(); })+'</p>':'<p style="font-size:14px;color:#6d665e">'+esc(textoPago(pago, esEnv))+'</p>')+
         '<a class="btn2" href="'+wa+'" target="_blank" rel="noopener">Enviar el pedido por WhatsApp</a>'+
         '<a class="mas" href="vista-minorista.html"><span>Mirá la lista completa</span> →</a></div>';
+      }
     }
   }
 

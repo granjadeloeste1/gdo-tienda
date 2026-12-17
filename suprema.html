@@ -260,7 +260,7 @@ window.GDO = window.GDO || {};
   setTimeout(function(){ settle(true); }, 3500);
 })();
 </script>
-<script src="reglas.js?v=6"></script>
+<script src="reglas.js?v=7"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
 <script src="geo.js?v=9"></script>
@@ -498,7 +498,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       '</div></div>'+
       '<div class="sec"><div class="h2">Paso 3</div><h3>Tus datos</h3><div class="box pad">'+
         '<label class="fl">Nombre y apellido</label><input id="nom" class="fin" autocomplete="name" placeholder="Cómo te llamás">'+
-        '<label class="fl">WhatsApp</label><input id="tel" class="fin" inputmode="tel" autocomplete="tel" placeholder="11 1234 5678">'+
+        '<label class="fl">WhatsApp</label><input id="tel" class="fin" inputmode="tel" autocomplete="tel" placeholder="11 5004 8583"><div style="font-size:12.5px;color:#7a6f66;margin:4px 0 2px">📱 '+esc(GDO.Reglas.TEL_AYUDA)+'</div>'+
         '<div class="hint">Te escribimos solo para confirmar la entrega.</div>'+
         '<label class="fl">Forma de pago</label><select id="pago" class="fin"></select><div class="hint" id="pagoHint"></div>'+
       '</div></div>'+
@@ -663,7 +663,9 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     else if(false) return falla(st.cant>1?'Elegí las '+st.cant+' tartas de regalo.':'Elegí el sabor de tu tarta de regalo.', $('tartasBox'));
     if(st.modo==='envio'){ if(st.zona==null) return falla('Elegí tu localidad.', $('zona')); if(!st.dia) return falla('Elegí el día de entrega.', $('diasBox')); if(!$('dir').value.trim()) return falla('Completá tu dirección.', $('dir')); var mDir=GDO.Geo&&GDO.Geo.dirElegida?GDO.Geo.dirElegida($('dir'), st.geo):''; if(mDir) return falla(mDir, $('dir')); if(!$('entre').value.trim()) return falla('Completá entre qué calles está.', $('entre')); if(window.GDO_vig && GDO_vig.msg()) return falla(GDO_vig.msg(), $('dir')); }
     if(!nom) return falla('Completá tu nombre.', $('nom'));
-    if(tel.replace(/\D/g,'').length<8) return falla('Revisá tu número de WhatsApp.', $('tel'));
+    var rT=GDO.Reglas.telefono(tel); // característica sin 0 ni 15 (reglas.js)
+    if(!rT.ok) return falla(rT.msg, $('tel'));
+    tel=rT.tel; $('tel').value=tel;
     gdoPaso('Lead');
     // Oferta pata y muslo: si todavía no la sumó, se ofrece UNA vez en un cartel antes de confirmar.
     if(listo!==true && PM && !(st.extras[PM]>=10) && !st.pmOfrecido){ st.pmOfrecido=true; return ofertaPM(function(){ enviar(); }); }

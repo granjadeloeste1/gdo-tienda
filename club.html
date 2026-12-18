@@ -81,6 +81,7 @@
   .ct-pts span{ font-size:8px; color:#9aa1aa; letter-spacing:1.5px; }
   /* apoya sobre el fondo claro: gris oscuro, no el gris del tema oscuro */
   .saludo{ text-align:center; color:var(--gris-pag); margin:4px 0 12px; }
+  .vence-pts{ margin:10px auto 0; max-width:420px; background:#1d1f22; border:1px solid #F58220; border-radius:12px; padding:10px 14px; color:#e6e8eb; font-size:14px; text-align:center; line-height:1.45; }
   .btn{ display:inline-block; width:100%; background:var(--naranja); color:#fff; border:0; border-radius:10px;
         padding:13px; font-size:15px; font-weight:700; cursor:pointer; text-align:center; }
   .btn:disabled{ opacity:.5; cursor:default; }
@@ -611,7 +612,7 @@
         '<div style="font-size:52px;line-height:1">✅</div>'+
         '<h1 style="margin-top:6px">¡Estás en el local!</h1>'+
         '<p>Mostrale esta pantalla al cajero. Te va a cargar los <b class="marca">Puntos GDO</b> de tu compra. 🛒</p></div>'+
-      carnetHTML(socio)+'<div style="height:14px"></div>'+
+      carnetHTML(socio)+'<div id="vencePts" class="vence-pts" style="display:none"></div><div style="height:14px"></div>'+
       '<div class="card" style="text-align:center">'+
         '<button class="btn" id="verCuenta" type="button">Ver mi cuenta y premios</button>'+
         '<div style="height:10px"></div>'+
@@ -684,7 +685,7 @@
     cargarPremios(user, pts);
     cargarCanjes(user);
     armarInvitar(socio);
-    cargarHistorial(user);
+    cargarHistorial(user, pts);
   }
 
   // ───────────────── REFERIDOS: invitar a un amigo ─────────────────
@@ -733,7 +734,35 @@
     if(x.pedidoId) return ['🚚', 'Compra con envío a domicilio'];
     return (x.delta||0) < 0 ? ['✏️', 'Ajuste de puntos'] : ['⭐', 'Carga de puntos'];
   }
-  function cargarHistorial(user){
+  // VENCIMIENTO DE PUNTOS (pedido de Matias, 18-dic-2026): "que x puntos vencen el día x, así lo tiene
+  // controlado". Cada carga vence a los 12 meses (T&C). Los que se usan son siempre los más viejos, así que el
+  // saldo de hoy son las cargas MÁS NUEVAS: se reparte el saldo de la carga más nueva a la más vieja y cada
+  // pedazo vence 12 meses después de su carga. Devuelve [{ pts, vence: Date }] del que vence primero en adelante.
+  function lotesQueVencen(arr, saldo){
+    var ms = function(t){ return t && t.toMillis ? t.toMillis() : Date.now(); };
+    var cargas = arr.filter(function(x){ return (x.delta||0) > 0; }).sort(function(a,b){ return ms(b.ts)-ms(a.ts); });
+    var resto = Math.max(0, saldo||0), lotes = [];
+    for(var i=0; i<cargas.length && resto>0; i++){
+      var p = Math.min(resto, cargas[i].delta), v = new Date(ms(cargas[i].ts)); v.setFullYear(v.getFullYear()+1);
+      lotes.push({ pts: p, vence: v }); resto -= p;
+    }
+    return lotes.reverse();
+  }
+  function pintarVencimiento(arr, saldo){
+    var box = document.getElementById('vencePts'); if(!box) return;
+    var lotes = lotesQueVencen(arr, saldo);
+    if(!lotes.length){ box.style.display='none'; return; }
+    var f = function(d){ return d.toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric' }); };
+    // Las cargas del mismo día se juntan en un solo renglón.
+    var dias = []; lotes.forEach(function(l){ var k=f(l.vence), u=dias[dias.length-1]; if(u && u.k===k) u.pts+=l.pts; else dias.push({ k:k, pts:l.pts }); });
+    var prox = dias[0];
+    box.innerHTML = '⏳ <b>'+fmt(prox.pts)+' puntos</b> vencen el <b>'+prox.k+'</b>'+
+      (dias.length>1 ? '<details style="margin-top:6px"><summary style="cursor:pointer;color:#F58220;font-size:12px">Ver los próximos vencimientos</summary>'+
+        dias.slice(1, 12).map(function(d){ return '<div style="font-size:13px;margin-top:4px">'+fmt(d.pts)+' puntos vencen el '+d.k+'</div>'; }).join('')+'</details>' : '')+
+      '<div style="font-size:11px;color:#9aa1aa;margin-top:4px">Los puntos vencen a los 12 meses de cada carga. Se usan primero los más viejos.</div>';
+    box.style.display = 'block';
+  }
+  function cargarHistorial(user, saldo){
     if(unsubLog){ try{ unsubLog(); }catch(e){} unsubLog=null; }
     unsubLog = db.collection('puntos_log').where('clienteUid','==',user.uid).limit(200).onSnapshot(function(snap){
       var card = document.getElementById('logCard'), cont = document.getElementById('logPts'); if(!card || !cont) return;
@@ -741,6 +770,7 @@
       var ms = function(t){ return t && t.toMillis ? t.toMillis() : Date.now(); };   // recién escrito: todavía sin hora del servidor
       arr.sort(function(a,b){ return ms(b.ts)-ms(a.ts); });
       card.style.display = 'block';
+      pintarVencimiento(arr, saldo);
       cont.innerHTML = arr.length ? arr.map(function(x){
         var t = textoMov(x), d = x.delta||0, f = '';
         try{ f = new Date(ms(x.ts)).toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'2-digit' }); }catch(e){}

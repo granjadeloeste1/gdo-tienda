@@ -728,6 +728,7 @@
   // tarjeta directamente no aparece.
   function textoMov(x){
     var m = String(x.motivo||'');
+    if(x.tipo==='vencimiento') return ['⌛', 'Puntos vencidos (12 meses)'];
     if(x.tipo==='referido') return ['🤝', 'Puntos por referido, socio N° '+padNro(x.referidoNro)];
     if(/^Anulado/i.test(m)) return ['↩️', /referido/i.test(m) ? 'Anulados los puntos por referido'+(x.referidoNro ? ', socio N° '+padNro(x.referidoNro) : '') : 'Carga anulada'+(x.ticketNro ? ' · ticket '+x.ticketNro : '')];
     if(x.ticketNro) return ['🧾', 'Compra · ticket '+x.ticketNro];
@@ -740,7 +741,17 @@
   // pedazo vence 12 meses después de su carga. Devuelve [{ pts, vence: Date }] del que vence primero en adelante.
   function lotesQueVencen(arr, saldo){
     var ms = function(t){ return t && t.toMillis ? t.toMillis() : Date.now(); };
-    var cargas = arr.filter(function(x){ return (x.delta||0) > 0; }).sort(function(a,b){ return ms(b.ts)-ms(a.ts); });
+    // Las cargas anuladas no cuentan (misma cuenta que el panel y el bot: ver cargasAnuladas en Rutas).
+    var ids = {}, porTk = {};
+    arr.forEach(function(x){
+      if(x.anula) ids[x.anula] = 1;
+      else if((x.delta||0) < 0 && /^Anulado ticket/i.test(String(x.motivo||'')) && x.ticketNro) porTk[x.ticketNro] = (porTk[x.ticketNro]||0) + 1;
+    });
+    Object.keys(porTk).forEach(function(nro){
+      arr.filter(function(x){ return (x.delta||0) > 0 && String(x.ticketNro||'') === nro && !ids[x._id]; })
+        .sort(function(a,b){ return ms(a.ts)-ms(b.ts); }).slice(0, porTk[nro]).forEach(function(x){ ids[x._id] = 1; });
+    });
+    var cargas = arr.filter(function(x){ return (x.delta||0) > 0 && !x.anulado && !ids[x._id]; }).sort(function(a,b){ return ms(b.ts)-ms(a.ts); });
     var resto = Math.max(0, saldo||0), lotes = [];
     for(var i=0; i<cargas.length && resto>0; i++){
       var p = Math.min(resto, cargas[i].delta), v = new Date(ms(cargas[i].ts)); v.setFullYear(v.getFullYear()+1);
@@ -766,7 +777,7 @@
     if(unsubLog){ try{ unsubLog(); }catch(e){} unsubLog=null; }
     unsubLog = db.collection('puntos_log').where('clienteUid','==',user.uid).limit(200).onSnapshot(function(snap){
       var card = document.getElementById('logCard'), cont = document.getElementById('logPts'); if(!card || !cont) return;
-      var arr=[]; snap.forEach(function(d){ arr.push(d.data()||{}); });
+      var arr=[]; snap.forEach(function(d){ var x = d.data()||{}; x._id = d.id; arr.push(x); });
       var ms = function(t){ return t && t.toMillis ? t.toMillis() : Date.now(); };   // recién escrito: todavía sin hora del servidor
       arr.sort(function(a,b){ return ms(b.ts)-ms(a.ts); });
       card.style.display = 'block';

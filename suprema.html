@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Suprema congelada en caja · Granja del Oeste</title>
+<title>Suprema congelada · Granja del Oeste</title>
 <meta name="description" content="10 kg de suprema de pollo congelada IQF Le Vida, fraccionada por nosotros en dos bolsas de 5 kg. Congeladas individualmente: sacás solo las que vas a usar. Envío sin cargo.">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -283,7 +283,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.48';
+  var VERSION='suprema v1.49';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -368,8 +368,8 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
         var ok=j.estado==='APPROVED';
         if(!ok && ++intentos<8){ app.innerHTML=TOP+'<div class="ok"><div class="ic">…</div><h1>Confirmando tu pago</h1><p>Esperamos la confirmación de Nave. Puede tardar unos segundos.</p></div>'; return setTimeout(mirar,3000); }
         app.innerHTML=TOP+'<div class="ok"><div class="ic">'+(ok?'✓':'!')+'</div><h1>'+(ok?'Pago recibido.':'Tu pedido está tomado.')+'</h1>'+
-          '<p>'+(ok?'Gracias. Ya registramos el pago de <b>'+money(j.monto)+'</b> y preparamos tu caja.':'Todavía no vemos el pago acreditado. Si pagaste, no te preocupes: lo revisamos y te escribimos. Si no, pagás al recibir.')+'</p>'+
-          '<a class="btn2" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hola! Hice el pedido de la caja de suprema ('+VUELTA+').')+'" target="_blank" rel="noopener">Escribinos por WhatsApp</a>'+
+          '<p>'+(ok?'Gracias. Ya registramos el pago de <b>'+money(j.monto)+'</b> y preparamos tu pedido.':'Todavía no vemos el pago acreditado. Si pagaste, no te preocupes: lo revisamos y te escribimos. Si no, pagás al recibir.')+'</p>'+
+          '<a class="btn2" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hola! Hice el pedido de suprema congelada ('+VUELTA+').')+'" target="_blank" rel="noopener">Escribinos por WhatsApp</a>'+
           '<a class="mas" href="vista-minorista.html"><span>Mirá la lista completa</span> →</a></div>';
       });
     };
@@ -432,14 +432,14 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     PM=Object.keys(EXTRA).filter(function(k){ var e=EXTRA[k]; return /^CUARTO TRASERO\s*$/i.test(e.nombre) && e.porKg && e.tiers.some(function(t){ return t.min===10; }); })[0]||null;
     if(PM) EXTRA[PM].label='Cuarto trasero (pollo seco)';
     if(VUELTA) return;
-    if(!COMBO){ app.innerHTML=TOP+'<div class="off">La caja de suprema no está disponible en este momento.<a class="mas" href="vista-minorista.html"><span>Ver la lista completa</span></a></div>'; return; }
+    if(!COMBO){ app.innerHTML=TOP+'<div class="off">La suprema congelada no está disponible en este momento.<a class="mas" href="vista-minorista.html"><span>Ver la lista completa</span></a></div>'; return; }
     gdoPx('ViewContent',{content_name:nombreCombo(),value:COMBO.precio,currency:'ARS',content_type:'product'});
     render();
   }).catch(function(){
     if(VUELTA) return;
     // Regla de la tienda: sin lista ni copia vigente NO se muestran precios. Al tocar el botón se recarga la página.
-    app.innerHTML=TOP+'<div class="off"><b>Suprema congelada en caja</b><br><br>'+ITEMS.map(function(i){ return esc(i[0]+' · '+i[1]); }).join('<br>')+
-      '<br><br><button class="opt" onclick="location.reload()">Ver la caja y pedir</button></div>';
+    app.innerHTML=TOP+'<div class="off"><b>Suprema congelada</b><br><br>'+ITEMS.map(function(i){ return esc(i[0]+' · '+i[1]); }).join('<br>')+
+      '<br><br><button class="opt" onclick="location.reload()">Ver y pedir</button></div>';
   });
 
   function sub(){ return COMBO.precio*st.cant; }
@@ -460,7 +460,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       var pr=productos(), meta=CFG.envioGratisDesde, falta=Math.max(0,meta-pr), e=envio(), f=filtro.trim().toLowerCase();
       var cats=CATS.map(function(c){ var ks=c.keys.filter(function(k){ return !f || (EXTRA[k].label+' '+c.cat).toLowerCase().indexOf(f)>=0; }); return { cat:c.cat, keys:ks, n:c.keys.filter(function(k){ return st.extras[k]>0; }).length }; }).filter(function(c){ return c.keys.length; });
       ov.innerHTML='<div class="upbox"><div class="h2">Lista completa</div><h3>Sumá lo que quieras a tu pedido</h3>'+
-        '<div class="hint">Llega todo junto con tu caja. Llevás <b>'+money(pr)+'</b> en productos.'+(st.modo==='envio'?(falta?' Te faltan <b>'+money(falta)+'</b> para el envío sin cargo.':' <b>Tu envío ya es sin cargo.</b>'):'')+'</div>'+
+        '<div class="hint">Llega todo junto con tu suprema. Llevás <b>'+money(pr)+'</b> en productos.'+(st.modo==='envio'?(falta?' Te faltan <b>'+money(falta)+'</b> para el envío sin cargo.':' <b>Tu envío ya es sin cargo.</b>'):'')+'</div>'+
         (st.modo==='envio'?'<div class="prog" style="margin-top:8px"><i style="width:'+Math.min(100,Math.round(pr/meta*100))+'%"></i></div>':'')+
         '<input class="busca" placeholder="Buscar: milanesa, huevos, papas…" value="'+esc(filtro)+'">'+
         cats.map(function(c){ return '<details class="cat"'+(f||abiertas[c.cat]?' open':'')+' data-c="'+esc(c.cat)+'"><summary>'+esc(c.cat)+'<span>'+(c.n?c.n+' en tu pedido ':'')+'▾</span></summary>'+
@@ -488,7 +488,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     var locOpts=LOCS.map(function(l,i){ return '<option value="'+i+'">'+esc(l.nombre)+'</option>'; }).join('');
     var regalo=TARTA_PRECIO?'valor '+money(TARTA_PRECIO):'a elección';
     app.innerHTML=TOP+
-      '<div class="hero"><img src="assets/suprema/hero.jpg" alt="Caja de suprema congelada de Granja del Oeste"><div class="hcap">'+
+      '<div class="hero"><img src="assets/suprema/hero.jpg" alt="Suprema congelada de Granja del Oeste"><div class="hcap">'+
         '<span class="eyebrow">Le Vida · IQF</span>'+
         '<h1 id="hKg">'+KG+' kg de suprema congelada.</h1>'+
         '<p>Congeladas individualmente, para que saques solo las que vas a usar. La fraccionamos nosotros: llega en dos bolsas de 5 kg. Envío sin cargo en nuestras zonas.</p></div></div>'+
@@ -498,15 +498,15 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       '<div id="comboIncluye"></div>'+
       '<div class="trust"><div><b>Precio de distribuidor</b>Directo de nuestro depósito</div><div class="linkm tmapa" style="cursor:pointer" role="button"><b>Envío sin cargo</b>En nuestras zonas<u>Ver zonas →</u></div><div><b>Pago coordinado</b>Transferencia, QR o efectivo</div></div>'+
       '<div class="sec"><div class="h2">Paso 1</div><h3>Armá tu pedido</h3><div class="box pad">'+
-        '<label class="fl">Cantidad de cajas</label><div class="qty"><button type="button" id="qm" aria-label="Uno menos">−</button><span id="qn">1</span><button type="button" id="qp" aria-label="Uno más">+</button></div>'+
+        '<label class="fl" id="cantL">'+(KG===15?'Cantidad de cajas':'Cantidad')+'</label><div class="qty"><button type="button" id="qm" aria-label="Uno menos">−</button><span id="qn">1</span><button type="button" id="qp" aria-label="Uno más">+</button></div>'+
         '<div id="tartasBox"></div></div></div>'+
       (PM?'<div class="pm" id="pmCard"><div class="pmtop"><div class="pmimg" role="img" aria-label="Cuarto trasero de pollo"></div><div><span class="tag">Sumalo a tu pedido</span>'+
         '<h3>10 kg de cuarto trasero de pollo seco</h3><div class="seco">POLLO SECO</div></div></div>'+
-        '<div class="achica">NO SE ACHICA<small>El cuarto trasero que te llevamos es de pollo seco: no se achica al cocinarlo. Tenés que probarlo. Llega junto con tu caja.</small></div>'+
+        '<div class="achica">NO SE ACHICA<small>El cuarto trasero que te llevamos es de pollo seco: no se achica al cocinarlo. Tenés que probarlo. Llega junto con tu suprema.</small></div>'+
         '<div class="pmp"><div><div class="n">'+money(pmTotal())+'</div><small>Los 10 kg · sale '+money(pmTotal()/10)+' el kilo</small></div><button type="button" id="pmBtn">Sumar a mi pedido</button></div>'+
         '<div class="ok">✓ Sumado a tu pedido</div></div>':'')+
       '<div class="sumar"><div class="h2">Sumá a tu pedido</div><h3>¿Querés sumar algo más a tu compra?</h3>'+
-        '<p>Milanesas, hamburguesas, trozado fresco, congelados, huevos y más, a precio de distribuidor. Llega todo junto con tu caja, con el envío sin cargo.</p>'+
+        '<p>Milanesas, hamburguesas, trozado fresco, congelados, huevos y más, a precio de distribuidor. Llega todo junto con tu suprema, con el envío sin cargo.</p>'+
         '<button type="button" id="sumarBtn">Ver toda la lista →</button><div id="sumarYa"></div></div>'+
       '<div class="mayo"><b>¿Compra presencial o mayorista?</b><p>Si querés consultar por compras presenciales o venta mayorista, escribinos al WhatsApp la palabra <strong>MAYORISTA</strong> y te pasamos los valores de la suprema mayorista.</p><a id="mayoBtn" href="'+MAYORISTA+'" target="_blank" rel="noopener">Escribir MAYORISTA por WhatsApp →</a></div>'+
       '<div class="sec"><div class="h2">Paso 2</div><h3>¿Cómo lo recibís?</h3><div class="box pad">'+
@@ -525,7 +525,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
         '<label class="fl">Forma de pago</label><select id="pago" class="fin"></select><div class="hint" id="pagoHint"></div>'+
       '</div></div>'+
       '<div class="sec"><div class="h2">Resumen</div><div class="box pad sum">'+
-        '<div class="ln"><span><span id="tnom">Caja</span> × <span id="tc">1</span></span><span id="ts"></span></div>'+
+        '<div class="ln"><span><span id="tnom">Suprema</span> × <span id="tc">1</span></span><span id="ts"></span></div>'+
         '<div class="ln" id="tartaL"><span>Tarta individual de regalo</span><span>$0</span></div><div id="exL"></div>'+
         '<div class="ln" id="teL"><span>Envío</span><span id="te"></span></div>'+
         '<div class="ln big"><span>Total</span><span id="tt"></span></div><div class="free" id="tn"></div></div></div>'+
@@ -571,7 +571,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     $('comboPrecio').innerHTML=ops+'<div class="price"><div class="a"><small>'+KG+' kg · '+presTxt()+'</small><div class="n">'+money(COMBO.precio)+'</div></div>'+
       '<div class="g"><span>Envío sin cargo<b>Sale '+money(Math.round(COMBO.precio/KG))+' el kilo</b></span></div></div>';
     $('comboPrecio').querySelectorAll('[data-op]').forEach(function(b){ b.onclick=function(){
-      elegirOpcion(b.dataset.op==='15'?OPC15:OPC10); if($('hKg')) $('hKg').textContent=KG+' kg de suprema congelada.';
+      elegirOpcion(b.dataset.op==='15'?OPC15:OPC10); if($('hKg')) $('hKg').textContent=KG+' kg de suprema congelada.'; if($('cantL')) $('cantL').textContent=KG===15?'Cantidad de cajas':'Cantidad';
       st.supera=CFG.envioGratis&&productos()>=CFG.envioGratisDesde; pintarCombo(regalo); upd();
     }; });
     var filas=esAhorro()
@@ -720,8 +720,8 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     extras.forEach(function(n){ var x=EXTRA[n], q=st.extras[n]; items.push(x.porKg
       ? { producto:x.nombre, cantidad:q, unidad:'kg', precio:precioExtra(x,q), preparacion:'', nota:'' }
       : { producto:x.nombre+' ('+x.vars[0].variedad+')', cantidad:q, unidad:'unidad', precio:x.vars[0].precio, preparacion:'', nota:'' }); });
-    var esp=esEnv?['MINORISTA','SUPREMA EN CAJA (anuncio)','Localidad: '+loc].concat(['Día de entrega: '+st.dia+' '+st.diaF,'Envío: '+(e===0?'sin cargo':money(e))])
-                 :['MINORISTA','SUPREMA EN CAJA (anuncio)','Retiro en sucursal: '+CFG.sucursal].concat(diaR?['Día de retiro: '+diaR]:[]);
+    var esp=esEnv?['MINORISTA','SUPREMA CONGELADA (anuncio)','Localidad: '+loc].concat(['Día de entrega: '+st.dia+' '+st.diaF,'Envío: '+(e===0?'sin cargo':money(e))])
+                 :['MINORISTA','SUPREMA CONGELADA (anuncio)','Retiro en sucursal: '+CFG.sucursal].concat(diaR?['Día de retiro: '+diaR]:[]);
     var online=(pago===ONLINE)&&hayOnline();
     if(online) esp.push('PAGO ONLINE NAVE: verificar que se acreditó '+money(total)+' antes de entregar');
     esp.push('TOTAL a cobrar: '+money(total));
@@ -761,13 +761,13 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       L.push('• *Forma de pago:* '+pago,'','━━━━━━━━━━━━━━','📦 *DETALLE DEL PEDIDO*','');
       L.push('*1) '+nombreCombo()+'*');
       detalleCombo().forEach(function(x,j){ L.push('    '+(j+1)+'. '+x.texto); });
-      L.push('    '+st.cant+' caja'+(st.cant>1?'s':'')+' de '+KG+' kg × '+money(COMBO.precio)+' = *'+money(s)+'*','');
+      L.push('    '+(KG===15 ? st.cant+' caja'+(st.cant>1?'s':'')+' de 15 kg' : st.cant+' de '+KG+' kg')+' × '+money(COMBO.precio)+' = *'+money(s)+'*','');
       var nro=2; if(false){ L.push('*2) Tarta'+(st.cant>1?'s':'')+' de '+tartasTxt()+' (regalo)*','    Sin cargo',''); nro=3; }
       extras.forEach(function(n,i){ var x=EXTRA[n], q=st.extras[n]; L.push('*'+(i+nro)+') '+x.label+'*','    '+uniExtra(x,q)+' × '+money(precioExtra(x,q))+' = *'+money(precioExtra(x,q)*q)+'*',''); });
       L.push('━━━━━━━━━━━━━━');
       if(esEnv) L.push('• *Envío:* '+(e===0?'sin cargo':money(e)));
       L.push('💰 *TOTAL: '+money(total)+'*','━━━━━━━━━━━━━━','','_El pedido será confirmado por un miembro del equipo en horario comercial para acordar la entrega o retiro según corresponda._');
-      if(DEL_ANUNCIO) L.push('','📣 Vi el anuncio: Suprema en caja '+KG+' kg');
+      if(DEL_ANUNCIO) L.push('','📣 Vi el anuncio: Suprema congelada '+KG+' kg');
       var wa='https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n'));
       // 17-dic-2026 (caso Sandra Elizabeth): PRIMERO se guarda y DESPUÉS se va a WhatsApp con el botón
       // de abajo (un toque del cliente: ningún navegador lo bloquea). Abrir WhatsApp solo en el mismo
@@ -798,7 +798,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     var p=pmTotal(), ov=document.createElement('div'); ov.className='up pmpop';
     ov.innerHTML='<div class="upbox"><div class="h2">Antes de confirmar</div><div class="pmbig" role="img" aria-label="Cuarto trasero de pollo"></div>'+
       '<h3>¿Sumás 10 kg de cuarto trasero de pollo seco?</h3><div class="seco">POLLO SECO</div><div class="achica pop">NO SE ACHICA<small>Es pollo seco: no se achica al cocinarlo. Tenés que probarlo.</small></div><div class="pmn">'+money(p)+'</div>'+
-      '<div class="hint">Los 10 kg a '+money(p)+' (sale '+money(Math.round(p/10))+' el kilo). Llega junto con tu caja de suprema.</div>'+
+      '<div class="hint">Los 10 kg a '+money(p)+' (sale '+money(Math.round(p/10))+' el kilo). Llega junto con tu suprema.</div>'+
       '<button type="button" class="si">Sí, sumarlo a mi pedido</button><button type="button" class="no">No, gracias</button></div>';
     function cerrar(sumar){ if(sumar){ st.extras[PM]=10; gdoPx('AddToCart',{content_name:'Cuarto trasero 10 kg',value:p,currency:'ARS'}); upd(); } ov.remove(); seguir(); }
     ov.querySelector('.si').onclick=function(){ cerrar(true); };
@@ -824,7 +824,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       var env=st.modo==='envio';
       ov.innerHTML='<div class="upbox"><div class="h2">Antes de confirmar</div><h3>'+(env?(falta?'Sumá '+money(falta)+' y el envío te sale sin cargo':'¡Listo! Tu envío es sin cargo'):'¿Querés sumar algo más?')+'</h3>'+
         (env?'<div class="prog"><i style="width:'+Math.min(100,Math.round(pr/meta*100))+'%"></i></div>':'')+
-        '<div class="hint">Llevás <b>'+money(pr)+'</b> en productos.'+(env&&falta?' Te faltan <b>'+money(falta)+'</b> para el envío sin cargo (hoy pagarías '+money(e)+' de envío).':'')+' Lo que sumes llega todo junto con tu caja.</div>'+
+        '<div class="hint">Llevás <b>'+money(pr)+'</b> en productos.'+(env&&falta?' Te faltan <b>'+money(falta)+'</b> para el envío sin cargo (hoy pagarías '+money(e)+' de envío).':'')+' Lo que sumes llega todo junto con tu suprema.</div>'+
         UPG.map(fila).join('')+
         '<div class="upfoot"><button type="button" class="alt" id="upLista" style="margin:0 0 8px">🛒 Sumar más de toda la lista →</button>'+
         '<button type="button" id="upOk"><span>Confirmar pedido</span><b>'+money(pr+e)+'</b></button><div class="desglose">'+desglose()+'</div>'+
@@ -865,7 +865,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 // Flotante de WhatsApp. El mensaje dice "Vi el anuncio … caja de suprema": el bot lo agenda como Pauta (src/pauta.js).
 (function(){
   var a=document.getElementById('wsp'); if(!a) return;
-  a.href='https://wa.me/5491135800164?text='+encodeURIComponent('¡Hola! Vi el anuncio de la caja de suprema y quiero hacer una consulta.');
+  a.href='https://wa.me/5491135800164?text='+encodeURIComponent('¡Hola! Vi el anuncio de la suprema congelada y quiero hacer una consulta.');
   a.addEventListener('click', function(){ if(typeof gdoPx==='function') gdoPx('Contact', {content_name:'Suprema en caja - flotante'}); });
   var t; window.addEventListener('scroll', function(){
     a.classList.add('mueve'); clearTimeout(t);

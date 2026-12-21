@@ -846,6 +846,18 @@ window.GDO = window.GDO || {};
      La dirección se ubica ANTES de tocar "Enviar" (al elegirla o al salir del campo), porque el
      envío abre WhatsApp y no puede esperar. Si no se puede ubicar, pasa: lo marca el panel.
      o = { dir: <input>, entre: <input>, loc: () => 'Castelar' }  →  { revisar(sugerencia), msg() } */
+  // Clientes a los que Matías autorizó la entrega aunque su dirección caiga donde no repartimos (misma lista
+  // que el bot, src/vias.js). Se guarda la huella del teléfono, no el número.
+  //   3zh9be: cliente de Castelar Sur, "cárgale siempre el pedido" (Matías, 21-dic-2026)
+  const ENTREGA_AUTORIZADA = ['3zh9be'];
+  function huellaTel(tel) {
+    const d = String(tel || '').replace(/\D/g, '').slice(-10);
+    let x = 5381;
+    for (const ch of d) x = ((x * 33) ^ ch.charCodeAt(0)) >>> 0;
+    return x.toString(36);
+  }
+  const entregaAutorizada = (tel) => String(tel || '').replace(/\D/g, '').length >= 10 && ENTREGA_AUTORIZADA.indexOf(huellaTel(tel)) >= 0;
+
   function vigilarEntrega(o) {
     let msg = '', turno = 0, pick = null;
     const caja = document.createElement('div');
@@ -860,7 +872,7 @@ window.GDO = window.GDO || {};
       const loc = (o.loc && o.loc()) || '', m = conVias(loc), dir = String(o.dir.value || '').trim();
       const n = ++turno;
       msg = '';
-      if (!m) return mostrar('');
+      if (!m || entregaAutorizada(o.tel && o.tel())) return mostrar('');
       const info = m === 'Ciudadela' ? 'En Ciudadela por ahora entregamos solo hasta la Autopista del Oeste (del lado de Caseros no).' : 'En ' + m + ' por ahora entregamos solo del lado norte de las vías del tren.';
       mostrar(info);
       if (!dir) return;
@@ -874,7 +886,8 @@ window.GDO = window.GDO || {};
     }
     o.dir.addEventListener('change', () => revisar());
     if (o.entre) o.entre.addEventListener('change', () => revisar());
-    return { revisar, msg: () => msg };
+    if (o.telInput) o.telInput.addEventListener('change', () => revisar());
+    return { revisar, msg: () => (entregaAutorizada(o.tel && o.tel()) ? '' : msg) };
   }
 
   /* Dirección ELEGIDA de las sugerencias (pedido de Matías 30-nov-2026: no quiere ubicar a mano los
@@ -917,5 +930,5 @@ window.GDO = window.GDO || {};
     return 'Escribí tu dirección (calle y altura), esperá que aparezca la sugerencia abajo y tocala para elegirla.';
   }
 
-  GDO.Geo = { sinEntrega, avisoSinEntrega, vigilarEntrega, dirElegida, mismaDir, trabada, enZonaDeReparto, geocode, suggest, attachAutocomplete, locatePending, parseLatLng, esLinkCorto };
+  GDO.Geo = { entregaAutorizada, sinEntrega, avisoSinEntrega, vigilarEntrega, dirElegida, mismaDir, trabada, enZonaDeReparto, geocode, suggest, attachAutocomplete, locatePending, parseLatLng, esLinkCorto };
 })();

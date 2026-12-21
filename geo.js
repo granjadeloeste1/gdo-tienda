@@ -903,7 +903,7 @@ window.GDO = window.GDO || {};
   }
   function dirElegida(input, it) {
     const m = dirElegidaMsg(input, it);
-    if (m) trabada(/altura/.test(m) ? 'sin altura' : 'sin elegir sugerencia');
+    if (m) trabada(/también la altura/.test(m) ? 'sin altura' : 'sin elegir sugerencia');
     return m;
   }
   function dirElegidaMsg(input, it) {

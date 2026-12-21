@@ -225,6 +225,19 @@ select.fin{background-image:linear-gradient(45deg,transparent 50%,#999 50%),line
 .wsp svg{width:32px;height:32px;fill:#fff}
 .wsp.mueve{animation:wspSube .6s ease-in-out infinite}
 @keyframes wspSube{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+/* Dos opciones (21-dic-2026): 10 kg fraccionada o caja de 15 kg, con el estilo de los escalones de la lista minorista */
+.ops{display:flex;flex-direction:column;gap:9px;padding:14px 16px 4px;background:var(--cr)}
+.op{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;cursor:pointer;background:#fff;border:1px solid #e6ddd2;border-radius:12px;padding:12px 14px}
+.op .tk{font-weight:800;color:var(--tx);font-size:15px;line-height:1.2}
+.op .tk em{display:block;font-style:normal;font-weight:600;font-size:11px;color:var(--mu);margin-top:2px}
+.op b{color:var(--or);font-weight:800;font-size:19px;white-space:nowrap}
+.op small{margin-left:auto;color:#9aa1aa;font-size:11px;font-weight:700;white-space:nowrap}
+.op.of2{background:#111;border-color:#111;box-shadow:0 4px 14px rgba(0,0,0,.25);padding-top:16px}
+.op.of2 .tk{color:#fff} .op.of2 .tk em{color:#cfc6bb} .op.of2 b{font-size:23px} .op.of2 small{color:#ffd9b3}
+.op.on{outline:3px solid var(--or);outline-offset:1px}
+.op .ofb{position:absolute;top:-10px;left:12px;background:#F58220;color:#111;font-size:10px;font-weight:900;letter-spacing:.5px;padding:2px 9px;border-radius:11px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.op .chk{width:20px;height:20px;border-radius:50%;border:2px solid #cfc6bb;flex:none}
+.op.on .chk{border-color:var(--or);background:radial-gradient(var(--or) 45%,transparent 50%)}
 </style></head>
 <body><div class="wrap" id="app"><div class="top"><img src="assets/logo-horizontal-puntos.svg" alt="Granja del Oeste" class="logo"></div><div class="off">Preparando tu pedido…</div></div>
 
@@ -270,7 +283,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.47';
+  var VERSION='suprema v1.48';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -335,9 +348,12 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   
 
   var CFG=null, COMBO=null, FIN=null, AHORRO=null, TARTAS=[], TARTA_PRECIO=0;
+  var OPC10=null, OPC15=null; // las dos suprema Le Vida de la hoja: 10 kg fraccionada (la del anuncio) y caja de 15 kg
+  function presTxt(){ return KG===15 ? 'caja cerrada' : 'dos bolsas de 5 kg'; }
+  function elegirOpcion(p){ COMBO=p; FIN=p; KG=(p===OPC15)?15:10; ITEMS[0]=[KG+' kg', KG===15?'Suprema de pollo congelada Le Vida, en caja cerrada':'Suprema de pollo congelada Le Vida, fraccionada por nosotros: llega en dos bolsas de 5 kg','caja']; }
   var IMG_AHORRO=[[/huevo/i,'huevos'],[/canelon/i,'canelones'],[/hambur/i,'burga'],[/papa/i,'papas'],[/patita/i,'patitas'],[/milanes/i,'mila'],[/suprema/i,'suprema'],[/pata y muslo/i,'cuarto'],[/bondiola/i,'bondiola']];
   function esAhorro(){ return COMBO===AHORRO && !!AHORRO; }
-  function nombreCombo(){ return 'Suprema congelada Le Vida '+KG+' kg (dos bolsas de 5 kg)'; }
+  function nombreCombo(){ return KG===15 ? 'Caja de suprema congelada Le Vida 15 kg' : 'Suprema congelada Le Vida '+KG+' kg (dos bolsas de 5 kg)'; }
   // Arranca en ENVÍO: la caja supera el monto de envío gratis, así que el envío es sin cargo.
   var st={ cant:1, modo:'envio', zona:null, dia:null, diaF:'', diaIso:'', tartas:[], elecciones:[], extras:{} };
 
@@ -371,7 +387,9 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     CFG=d.config||{}; var ps=sinCincoKg((d.productos||[]).filter(function(p){ return !OCULTOS.some(function(re){ return re.test(p.nombre||""); }); })); GDO.Reglas.limpiarNombres(ps); GDO.Reglas.paqueteConPeso(ps);
     // La caja de la hoja (categoría SUPREMA CONGELADA, variedad "1 caja"): precio y nombre en vivo.
     // Solo la Le Vida de 10 kg fraccionada (21-dic-2026): si no está en la hoja, no se muestra precio.
-    COMBO=ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat) && /LE\s*VIDA/i.test(p.nombre) && /\b10\s*KG/i.test(p.nombre+' '+(p.variedad||'')); })[0]||null; FIN=COMBO; AHORRO=null;
+    var leVida=function(re){ return ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat) && /LE\s*VIDA/i.test(p.nombre) && re.test(p.nombre+' '+(p.variedad||'')); })[0]||null; };
+    OPC10=leVida(/\b10\s*KG/i); OPC15=leVida(/\b15\s*KG/i); AHORRO=null; COMBO=null;
+    if(OPC10||OPC15) elegirOpcion(OPC10||OPC15); // arranca en la de 10 kg (la del anuncio)
     st.supera=CFG.envioGratis&&COMBO&&COMBO.precio>=CFG.envioGratisDesde;
     var ts=ps.filter(function(p){ return /TARTAS INDIVIDUALES/i.test(p.cat); });
     TARTAS=ts.map(function(p){ return cap(String(p.nombre).replace(/^TARTA INDIVIDUAL DE\s*/i,'')); });
@@ -472,7 +490,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     app.innerHTML=TOP+
       '<div class="hero"><img src="assets/suprema/hero.jpg" alt="Caja de suprema congelada de Granja del Oeste"><div class="hcap">'+
         '<span class="eyebrow">Le Vida · IQF</span>'+
-        '<h1>'+KG+' kg de suprema congelada.</h1>'+
+        '<h1 id="hKg">'+KG+' kg de suprema congelada.</h1>'+
         '<p>Congeladas individualmente, para que saques solo las que vas a usar. La fraccionamos nosotros: llega en dos bolsas de 5 kg. Envío sin cargo en nuestras zonas.</p></div></div>'+
       (FIN&&AHORRO?'<div class="elige"><button type="button" class="cb" data-combo="fin"><small>El de fin de mes</small><b>Combo fin de mes</b><span class="pr">'+money(FIN.precio)+'</span><em>Con tarta de regalo</em></button><button type="button" class="cb" data-combo="ahorro"><small>El más completo</small><b>Combo Ahorro</b><span class="pr">'+money(AHORRO.precio)+'</span><em>Envío sin cargo</em></button></div>':'')+
       '<div id="comboPrecio"></div>'+
@@ -543,8 +561,19 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 
   function pintarCombo(regalo){
     app.querySelectorAll('[data-combo]').forEach(function(b){ b.classList.toggle('on',(b.dataset.combo==='ahorro')===esAhorro()); });
-    $('comboPrecio').innerHTML='<div class="price"><div class="a"><small>'+KG+' kg · dos bolsas de 5 kg</small><div class="n">'+money(COMBO.precio)+'</div></div>'+
+    var ops='';
+    if(OPC10 && OPC15){
+      var mejor=(OPC15.precio/15 < OPC10.precio/10) ? OPC15 : OPC10;
+      ops='<div class="ops">'+[OPC10,OPC15].map(function(p){ var k=p===OPC15?15:10, m=p===mejor;
+        return '<button type="button" class="op'+(m?' of2':'')+(p===COMBO?' on':'')+'" data-op="'+k+'">'+(m?'<span class="ofb">★ MÁS CONVENIENTE</span>':'')+'<span class="chk"></span><span class="tk">'+k+' kg<em>'+(k===15?'Caja cerrada':'Fraccionada por nosotros · 2 bolsas de 5 kg')+'</em></span><b>'+money(p.precio)+'</b><small>'+money(Math.round(p.precio/k))+'/kg</small></button>';
+      }).join('')+'</div>';
+    }
+    $('comboPrecio').innerHTML=ops+'<div class="price"><div class="a"><small>'+KG+' kg · '+presTxt()+'</small><div class="n">'+money(COMBO.precio)+'</div></div>'+
       '<div class="g"><span>Envío sin cargo<b>Sale '+money(Math.round(COMBO.precio/KG))+' el kilo</b></span></div></div>';
+    $('comboPrecio').querySelectorAll('[data-op]').forEach(function(b){ b.onclick=function(){
+      elegirOpcion(b.dataset.op==='15'?OPC15:OPC10); if($('hKg')) $('hKg').textContent=KG+' kg de suprema congelada.';
+      st.supera=CFG.envioGratis&&productos()>=CFG.envioGratisDesde; pintarCombo(regalo); upd();
+    }; });
     var filas=esAhorro()
       ? GDO.Prep.detalleCombo(COMBO.desc,[],1).map(function(x){ var im=IMG_AHORRO.filter(function(i){ return i[0].test(x.nombre); })[0]; return '<div class="it">'+(im?'<img src="assets/combo/'+im[1]+'.jpg" alt="">':'')+'<span class="q">'+x.cantidad+(x.unidad==='kg'?' kg':'')+'</span><span class="d">'+esc(x.nombre)+'</span></div>'; }).join('')
       : ITEMS.map(function(x){ return '<div class="it"><img src="assets/suprema/'+x[2]+'.jpg" alt=""><span class="q">'+x[0]+'</span><span class="d">'+x[1]+'</span></div>'; }).join('');

@@ -894,7 +894,19 @@ window.GDO = window.GDO || {};
     if (!alt || !b.includes(alt)) return false;
     return a.some((w) => w.length >= 4 && !/^\d+$/.test(w) && b.includes(w));
   }
+  // Medición (21-dic-2026): cuántos clientes frena la dirección al enviar. Va al píxel de Meta como evento
+  // propio "DireccionTrabada" (una vez por motivo y por visita), sin datos del cliente.
+  const trabadas = {};
+  function trabada(motivo) {
+    if (trabadas[motivo]) return; trabadas[motivo] = 1;
+    try { if (window.fbq) window.fbq('trackCustom', 'DireccionTrabada', { motivo: motivo, pagina: location.pathname }); } catch (e) { /* sin píxel no pasa nada */ }
+  }
   function dirElegida(input, it) {
+    const m = dirElegidaMsg(input, it);
+    if (m) trabada(/altura/.test(m) ? 'sin altura' : 'sin elegir sugerencia');
+    return m;
+  }
+  function dirElegidaMsg(input, it) {
     if (!input || !input._gdoAuto) return '';
     const v = String(input.value || '').trim().toLowerCase();
     const elegida = it && it.lat != null && mismaDir(it.direccion || it.label || '', v);
@@ -905,5 +917,5 @@ window.GDO = window.GDO || {};
     return 'Escribí tu dirección (calle y altura), esperá que aparezca la sugerencia abajo y tocala para elegirla.';
   }
 
-  GDO.Geo = { sinEntrega, avisoSinEntrega, vigilarEntrega, dirElegida, mismaDir, enZonaDeReparto, geocode, suggest, attachAutocomplete, locatePending, parseLatLng, esLinkCorto };
+  GDO.Geo = { sinEntrega, avisoSinEntrega, vigilarEntrega, dirElegida, mismaDir, trabada, enZonaDeReparto, geocode, suggest, attachAutocomplete, locatePending, parseLatLng, esLinkCorto };
 })();

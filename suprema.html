@@ -263,12 +263,12 @@ window.GDO = window.GDO || {};
 <script src="reglas.js?v=7"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
-<script src="geo.js?v=10"></script>
+<script src="geo.js?v=11"></script>
 <script src="pedidos-pendientes.js?v=1"></script>
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.40';
+  var VERSION='suprema v1.41';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -661,7 +661,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     }
     if(esAhorro()){ var grE=GDO.Prep.elecciones('COMBO AHORRO')||[]; for(var ge=0;ge<grE.length;ge++) if(!st.elecciones[ge]) return falla('Elegí: '+grE[ge].titulo, $('tartasBox')); }
     else if(false) return falla(st.cant>1?'Elegí las '+st.cant+' tartas de regalo.':'Elegí el sabor de tu tarta de regalo.', $('tartasBox'));
-    if(st.modo==='envio'){ if(st.zona==null) return falla('Elegí tu localidad.', $('zona')); if(!st.dia) return falla('Elegí el día de entrega.', $('diasBox')); if(!$('dir').value.trim()) return falla('Completá tu dirección.', $('dir')); var mDir=GDO.Geo&&GDO.Geo.dirElegida?GDO.Geo.dirElegida($('dir'), st.geo):''; if(mDir) return falla(mDir, $('dir')); if(!$('entre').value.trim()) return falla('Completá entre qué calles está.', $('entre')); if(window.GDO_vig && GDO_vig.msg()) return falla(GDO_vig.msg(), $('dir')); }
+    if(st.modo==='envio'){ if(st.zona==null) return falla('Elegí tu localidad.', $('zona')); if(!st.dia) return falla('Elegí el día de entrega.', $('diasBox')); if(!$('dir').value.trim()) return falla('Completá tu dirección.', $('dir')); var mDir=GDO.Geo&&GDO.Geo.dirElegida?GDO.Geo.dirElegida($('dir'), st.geo):''; if(mDir) return falla(mDir, $('dir')); if(!$('entre').value.trim()) return falla('Completá entre qué calles está.', $('entre')); if(window.GDO_vig && GDO_vig.msg()){ GDO.Geo.trabada('fuera de zona'); return falla(GDO_vig.msg(), $('dir')); } }
     if(!nom) return falla('Completá tu nombre.', $('nom'));
     var rT=GDO.Reglas.telefono(tel); // característica sin 0 ni 15 (reglas.js)
     if(!rT.ok) return falla(rT.msg, $('tel'));

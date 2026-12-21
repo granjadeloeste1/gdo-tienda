@@ -270,7 +270,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.46';
+  var VERSION='suprema v1.47';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -371,7 +371,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     CFG=d.config||{}; var ps=sinCincoKg((d.productos||[]).filter(function(p){ return !OCULTOS.some(function(re){ return re.test(p.nombre||""); }); })); GDO.Reglas.limpiarNombres(ps); GDO.Reglas.paqueteConPeso(ps);
     // La caja de la hoja (categoría SUPREMA CONGELADA, variedad "1 caja"): precio y nombre en vivo.
     // Solo la Le Vida de 10 kg fraccionada (21-dic-2026): si no está en la hoja, no se muestra precio.
-    COMBO=ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat) && /LE\s*VIDA/i.test(p.nombre) && /\b10\s*KG/i.test(p.nombre); })[0]||null; FIN=COMBO; AHORRO=null;
+    COMBO=ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat) && /LE\s*VIDA/i.test(p.nombre) && /\b10\s*KG/i.test(p.nombre+' '+(p.variedad||'')); })[0]||null; FIN=COMBO; AHORRO=null;
     st.supera=CFG.envioGratis&&COMBO&&COMBO.precio>=CFG.envioGratisDesde;
     var ts=ps.filter(function(p){ return /TARTAS INDIVIDUALES/i.test(p.cat); });
     TARTAS=ts.map(function(p){ return cap(String(p.nombre).replace(/^TARTA INDIVIDUAL DE\s*/i,'')); });

@@ -2,12 +2,13 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Suprema congelada en caja · Granja del Oeste</title>
-<meta name="description" content="Caja de 10 kg de suprema congelada IQF, importada. Congeladas individualmente: sacás solo las que vas a usar. Envío sin cargo.">
+<meta name="description" content="Caja de 15 kg de suprema de pollo congelada Le Vida. Envío sin cargo.">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- Landing del anuncio "Suprema congelada en caja" (nació como copia de combo.html, dada de baja el 6-dic-2026): el cliente pide la caja en un paso.
      Precio EN VIVO de la fila SUPREMA CONGELADA de la hoja minorista (sin internet no hay precios).
+     21-dic-2026: la caja ahora es Le Vida de 15 kg (antes Bello IQF de 10 kg). Solo se toma la fila que dice LE VIDA o 15 KG: con la vieja, no se muestra precio.
      El pedido entra al panel de Rutas igual que la tienda minorista y el píxel marca Purchase. -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
@@ -268,7 +269,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.43';
+  var VERSION='suprema v1.44';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -299,7 +300,8 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   function hayOnline(){ return NAVE_ON && !esAhorro() && !(st.modo==='envio' && st.zona==null); }
   
   var WA='5491135800164';
-  var ITEMS=[['10 kg','Suprema de pollo congelada, en caja cerrada','caja'],['IQF','Congeladas individualmente: sacás solo las que vas a usar','iqf']];
+  var KG=15; // kilos de la caja (Le Vida)
+  var ITEMS=[[KG+' kg','Suprema de pollo congelada Le Vida, en caja cerrada','caja']];
   var MAYORISTA='https://wa.me/'+WA+'?text='+encodeURIComponent('MAYORISTA: quiero los precios mayoristas de la suprema congelada');
   var app=document.getElementById('app');
   function $(id){ return document.getElementById(id); }
@@ -334,7 +336,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   var CFG=null, COMBO=null, FIN=null, AHORRO=null, TARTAS=[], TARTA_PRECIO=0;
   var IMG_AHORRO=[[/huevo/i,'huevos'],[/canelon/i,'canelones'],[/hambur/i,'burga'],[/papa/i,'papas'],[/patita/i,'patitas'],[/milanes/i,'mila'],[/suprema/i,'suprema'],[/pata y muslo/i,'cuarto'],[/bondiola/i,'bondiola']];
   function esAhorro(){ return COMBO===AHORRO && !!AHORRO; }
-  function nombreCombo(){ return 'Caja de suprema congelada 10 kg'; }
+  function nombreCombo(){ return 'Caja de suprema congelada Le Vida '+KG+' kg'; }
   // Arranca en ENVÍO: la caja supera el monto de envío gratis, así que el envío es sin cargo.
   var st={ cant:1, modo:'envio', zona:null, dia:null, diaF:'', diaIso:'', tartas:[], elecciones:[], extras:{} };
 
@@ -367,7 +369,8 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   GDO.Reglas.listaMinorista().then(function(d){
     CFG=d.config||{}; var ps=sinCincoKg((d.productos||[]).filter(function(p){ return !OCULTOS.some(function(re){ return re.test(p.nombre||""); }); })); GDO.Reglas.limpiarNombres(ps); GDO.Reglas.paqueteConPeso(ps);
     // La caja de la hoja (categoría SUPREMA CONGELADA, variedad "1 caja"): precio y nombre en vivo.
-    COMBO=ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat); })[0]||null; FIN=COMBO; AHORRO=null;
+    // Solo la de Le Vida 15 kg (21-dic-2026): si la hoja todavía tiene la Bello de 10 kg, no se muestra su precio.
+    COMBO=ps.filter(function(p){ return /SUPREMA CONGELADA/i.test(p.cat) && /LE\s*VIDA|\b15\s*KG/i.test(p.nombre+' '+(p.desc||'')); })[0]||null; FIN=COMBO; AHORRO=null;
     st.supera=CFG.envioGratis&&COMBO&&COMBO.precio>=CFG.envioGratisDesde;
     var ts=ps.filter(function(p){ return /TARTAS INDIVIDUALES/i.test(p.cat); });
     TARTAS=ts.map(function(p){ return cap(String(p.nombre).replace(/^TARTA INDIVIDUAL DE\s*/i,'')); });
@@ -467,9 +470,9 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     var regalo=TARTA_PRECIO?'valor '+money(TARTA_PRECIO):'a elección';
     app.innerHTML=TOP+
       '<div class="hero"><img src="assets/suprema/hero.jpg" alt="Caja de suprema congelada de Granja del Oeste"><div class="hcap">'+
-        '<span class="eyebrow">Importada · Bello</span>'+
-        '<h1>10 kg de suprema congelada.</h1>'+
-        '<p>Congeladas individualmente, para que saques solo las que vas a usar. Envío sin cargo en nuestras zonas.</p></div></div>'+
+        '<span class="eyebrow">Le Vida · caja cerrada</span>'+
+        '<h1>'+KG+' kg de suprema congelada.</h1>'+
+        '<p>Una caja para llenar el freezer. Envío sin cargo en nuestras zonas.</p></div></div>'+
       (FIN&&AHORRO?'<div class="elige"><button type="button" class="cb" data-combo="fin"><small>El de fin de mes</small><b>Combo fin de mes</b><span class="pr">'+money(FIN.precio)+'</span><em>Con tarta de regalo</em></button><button type="button" class="cb" data-combo="ahorro"><small>El más completo</small><b>Combo Ahorro</b><span class="pr">'+money(AHORRO.precio)+'</span><em>Envío sin cargo</em></button></div>':'')+
       '<div id="comboPrecio"></div>'+
       '<div class="gratisbar">🚚 Envío <b>sin cargo</b> comprando desde <b>'+money(CFG.envioGratisDesde)+'</b></div>'+
@@ -539,8 +542,8 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 
   function pintarCombo(regalo){
     app.querySelectorAll('[data-combo]').forEach(function(b){ b.classList.toggle('on',(b.dataset.combo==='ahorro')===esAhorro()); });
-    $('comboPrecio').innerHTML='<div class="price"><div class="a"><small>Caja de 10 kg</small><div class="n">'+money(COMBO.precio)+'</div></div>'+
-      '<div class="g"><span>Envío sin cargo<b>Sale '+money(Math.round(COMBO.precio/10))+' el kilo</b></span></div></div>';
+    $('comboPrecio').innerHTML='<div class="price"><div class="a"><small>Caja de '+KG+' kg</small><div class="n">'+money(COMBO.precio)+'</div></div>'+
+      '<div class="g"><span>Envío sin cargo<b>Sale '+money(Math.round(COMBO.precio/KG))+' el kilo</b></span></div></div>';
     var filas=esAhorro()
       ? GDO.Prep.detalleCombo(COMBO.desc,[],1).map(function(x){ var im=IMG_AHORRO.filter(function(i){ return i[0].test(x.nombre); })[0]; return '<div class="it">'+(im?'<img src="assets/combo/'+im[1]+'.jpg" alt="">':'')+'<span class="q">'+x.cantidad+(x.unidad==='kg'?' kg':'')+'</span><span class="d">'+esc(x.nombre)+'</span></div>'; }).join('')
       : ITEMS.map(function(x){ return '<div class="it"><img src="assets/suprema/'+x[2]+'.jpg" alt=""><span class="q">'+x[0]+'</span><span class="d">'+x[1]+'</span></div>'; }).join('');
@@ -728,13 +731,13 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       L.push('• *Forma de pago:* '+pago,'','━━━━━━━━━━━━━━','📦 *DETALLE DEL PEDIDO*','');
       L.push('*1) '+nombreCombo()+'*');
       detalleCombo().forEach(function(x,j){ L.push('    '+(j+1)+'. '+x.texto); });
-      L.push('    '+st.cant+' caja'+(st.cant>1?'s':'')+' de 10 kg × '+money(COMBO.precio)+' = *'+money(s)+'*','');
+      L.push('    '+st.cant+' caja'+(st.cant>1?'s':'')+' de '+KG+' kg × '+money(COMBO.precio)+' = *'+money(s)+'*','');
       var nro=2; if(false){ L.push('*2) Tarta'+(st.cant>1?'s':'')+' de '+tartasTxt()+' (regalo)*','    Sin cargo',''); nro=3; }
       extras.forEach(function(n,i){ var x=EXTRA[n], q=st.extras[n]; L.push('*'+(i+nro)+') '+x.label+'*','    '+uniExtra(x,q)+' × '+money(precioExtra(x,q))+' = *'+money(precioExtra(x,q)*q)+'*',''); });
       L.push('━━━━━━━━━━━━━━');
       if(esEnv) L.push('• *Envío:* '+(e===0?'sin cargo':money(e)));
       L.push('💰 *TOTAL: '+money(total)+'*','━━━━━━━━━━━━━━','','_El pedido será confirmado por un miembro del equipo en horario comercial para acordar la entrega o retiro según corresponda._');
-      if(DEL_ANUNCIO) L.push('','📣 Vi el anuncio: Suprema en caja 10 kg');
+      if(DEL_ANUNCIO) L.push('','📣 Vi el anuncio: Suprema en caja '+KG+' kg');
       var wa='https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n'));
       // 17-dic-2026 (caso Sandra Elizabeth): PRIMERO se guarda y DESPUÉS se va a WhatsApp con el botón
       // de abajo (un toque del cliente: ningún navegador lo bloquea). Abrir WhatsApp solo en el mismo

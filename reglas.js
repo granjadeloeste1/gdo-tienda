@@ -105,6 +105,25 @@ window.GDO = window.GDO || {};
   function sinEnvioLoc(d, loc) { var l = SIN_ENVIO_LOC[isoFer(d)], n = sinTilde(loc); return !!(n && l && l.some(function (x) { return sinTilde(x) === n; })); }
   // ¿Ese día no hay envío? (feriado, reparto completo o, si se pasa la localidad, sin reparto para esa localidad)
   function sinEnvio(d, loc) { return !!(FERIADOS[isoFer(d)] || SIN_ENVIO[isoFer(d)] || sinEnvioLoc(d, loc)); }
+  // DÍAS CERRADOS DESDE EL PANEL (21-dic-2026): en Rutas → Pedidos → "Cerrar envíos" el admin marca días como
+  // "Completo" sin tocar código. Se guardan en Firestore, doc club_config/envios { dias: { 'AAAA-MM-DD': 'reparto completo' } }
+  // (lo lee cualquiera logueado —la página entra como anónimo— y lo escribe solo un admin). Se suman a SIN_ENVIO
+  // al abrir la página; el bot lee el mismo doc. Los días de esta tabla de arriba siguen valiendo igual.
+  var CERRADOS_PANEL = {};
+  function cargarCerrados(db) {
+    if (!db || !db.collection) return Promise.resolve(false);
+    return db.collection('club_config').doc('envios').get().then(function (s) {
+      var dias = (s && s.exists && s.data() && s.data().dias) || {};
+      Object.keys(CERRADOS_PANEL).forEach(function (k) { delete SIN_ENVIO[k]; });
+      CERRADOS_PANEL = {};
+      Object.keys(dias).forEach(function (k) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && dias[k] && !SIN_ENVIO[k]) { SIN_ENVIO[k] = String(dias[k]); CERRADOS_PANEL[k] = SIN_ENVIO[k]; }
+      });
+      return true;
+    }).catch(function () { return false; });
+  }
+  // Apenas la página tiene Firebase listo, trae los días cerrados (sin Firebase queda la tabla de arriba).
+  try { if (window.GDO && GDO.FB && GDO.FB.ready) GDO.FB.ready.then(function (en) { if (en && GDO.FB.db) cargarCerrados(GDO.FB.db); }); } catch (e) {}
   // SUPREMA SIN STOCK: si falta, la fecha ('AAAA-MM-DD') desde la que se vuelve a entregar; '' = hay, todo normal.
   // Se siguen tomando pedidos de suprema, pero para ese día o después (página de la suprema y bot). Se apaga sola al llegar la fecha.
   // (18-nov-2026 se usó con '2026-11-20'.)
@@ -181,7 +200,7 @@ window.GDO = window.GDO || {};
   GDO.Reglas = {
     telefono: telefono, TEL_AYUDA: TEL_AYUDA,
     API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres, paqueteConPeso: paqueteConPeso,
-    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, avisoFeriado: avisoFeriado,
+    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, cargarCerrados: cargarCerrados, avisoFeriado: avisoFeriado,
     DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
     dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,
   };

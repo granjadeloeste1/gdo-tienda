@@ -2,7 +2,7 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Suprema congelada en caja · Granja del Oeste</title>
-<meta name="description" content="Caja de 15 kg de suprema de pollo congelada Le Vida. Envío sin cargo.">
+<meta name="description" content="Caja de 15 kg de suprema de pollo congelada IQF Le Vida. Congeladas individualmente: sacás solo las que vas a usar. Envío sin cargo.">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -269,7 +269,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.44';
+  var VERSION='suprema v1.45';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -301,7 +301,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   
   var WA='5491135800164';
   var KG=15; // kilos de la caja (Le Vida)
-  var ITEMS=[[KG+' kg','Suprema de pollo congelada Le Vida, en caja cerrada','caja']];
+  var ITEMS=[[KG+' kg','Suprema de pollo congelada Le Vida, en caja cerrada','caja'],['IQF','Congeladas individualmente: sacás solo las que vas a usar','iqf']];
   var MAYORISTA='https://wa.me/'+WA+'?text='+encodeURIComponent('MAYORISTA: quiero los precios mayoristas de la suprema congelada');
   var app=document.getElementById('app');
   function $(id){ return document.getElementById(id); }
@@ -470,9 +470,9 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     var regalo=TARTA_PRECIO?'valor '+money(TARTA_PRECIO):'a elección';
     app.innerHTML=TOP+
       '<div class="hero"><img src="assets/suprema/hero.jpg" alt="Caja de suprema congelada de Granja del Oeste"><div class="hcap">'+
-        '<span class="eyebrow">Le Vida · caja cerrada</span>'+
+        '<span class="eyebrow">Le Vida · IQF</span>'+
         '<h1>'+KG+' kg de suprema congelada.</h1>'+
-        '<p>Una caja para llenar el freezer. Envío sin cargo en nuestras zonas.</p></div></div>'+
+        '<p>Congeladas individualmente, para que saques solo las que vas a usar. Envío sin cargo en nuestras zonas.</p></div></div>'+
       (FIN&&AHORRO?'<div class="elige"><button type="button" class="cb" data-combo="fin"><small>El de fin de mes</small><b>Combo fin de mes</b><span class="pr">'+money(FIN.precio)+'</span><em>Con tarta de regalo</em></button><button type="button" class="cb" data-combo="ahorro"><small>El más completo</small><b>Combo Ahorro</b><span class="pr">'+money(AHORRO.precio)+'</span><em>Envío sin cargo</em></button></div>':'')+
       '<div id="comboPrecio"></div>'+
       '<div class="gratisbar">🚚 Envío <b>sin cargo</b> comprando desde <b>'+money(CFG.envioGratisDesde)+'</b></div>'+

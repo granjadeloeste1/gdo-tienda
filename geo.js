@@ -882,10 +882,22 @@ window.GDO = window.GDO || {};
      campo es el de la sugerencia elegida, con coordenadas y con altura. Si el buscador no cargó, o al
      cliente nunca le apareció ninguna sugerencia (Google caído, barrio cerrado), al segundo intento
      pasa igual: no se pierde la venta y el pedido se ubica en el panel. */
+  // ¿Lo escrito sigue siendo la dirección elegida? (21-dic-2026: Google completa el nombre de la calle, ej. "Calle José 600",
+  // el cliente lo corrige a "Calle 600" y la página no la dejaba seguir nunca). Vale si conserva la altura y alguna
+  // palabra de la calle; también si le sumó algo (casa, depto).
+  const palabras = (s) => sinTilde(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  function mismaDir(elegida, escrita) {
+    const a = palabras(elegida), b = palabras(escrita);
+    if (!a.length || !b.length) return false;
+    if (a.join(' ') === b.join(' ')) return true;
+    const alt = a.find((w) => /^\d+$/.test(w));
+    if (!alt || !b.includes(alt)) return false;
+    return a.some((w) => w.length >= 4 && !/^\d+$/.test(w) && b.includes(w));
+  }
   function dirElegida(input, it) {
     if (!input || !input._gdoAuto) return '';
     const v = String(input.value || '').trim().toLowerCase();
-    const elegida = it && it.lat != null && String(it.direccion || it.label || '').trim().toLowerCase() === v;
+    const elegida = it && it.lat != null && mismaDir(it.direccion || it.label || '', v);
     if (elegida && /\d/.test(v)) return '';
     if (elegida) return 'Escribí también la altura (el número) y elegí la sugerencia que aparece abajo.';
     if (!input._gdoVio && input._gdoIntento) return '';
@@ -893,5 +905,5 @@ window.GDO = window.GDO || {};
     return 'Escribí tu dirección (calle y altura), esperá que aparezca la sugerencia abajo y tocala para elegirla.';
   }
 
-  GDO.Geo = { sinEntrega, avisoSinEntrega, vigilarEntrega, dirElegida, enZonaDeReparto, geocode, suggest, attachAutocomplete, locatePending, parseLatLng, esLinkCorto };
+  GDO.Geo = { sinEntrega, avisoSinEntrega, vigilarEntrega, dirElegida, mismaDir, enZonaDeReparto, geocode, suggest, attachAutocomplete, locatePending, parseLatLng, esLinkCorto };
 })();

@@ -671,7 +671,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     ov.innerHTML='<div class="cartsheet"><div class="csh"><img src="assets/isotipo-blanco.svg" alt="GDO"/><b>Finalizar pedido</b><button class="x" id="ckx">&times;</button></div>'+
       '<div class="cbody">'+
         '<label class="fl">¿Cómo lo recibís?</label>'+
-        '<div class="seg"><button type="button" data-mod="envio" class="on">🚚 Envío a domicilio</button><button type="button" data-mod="retiro">🏪 Retiro en sucursal</button></div>'+
+        '<div class="seg"><button type="button" data-mod="envio" class="on">🚚 Envío a domicilio</button><button type="button" onclick="location.href=\'index.html?lista=mayorista\'" title="El retiro en el local va con la lista con retiro">🏪 Retiro en el local<br><small style="font-weight:600">va con la lista con retiro →</small></button></div>'+
         '<div id="ckEnvio"><label class="fl">Localidad *</label>'+
           '<select id="ckLocSel" class="fin"><option value="">Elegí tu localidad…</option>'+locOpts+'</select>'+
           '<div id="ckDias"></div></div>'+

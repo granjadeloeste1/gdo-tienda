@@ -367,12 +367,12 @@ var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas
     <section class="gdo-promos" id="gdoPromos" hidden></section>
     <button type="button" class="gc-opt" onclick="try{sessionStorage.setItem('gdoLista','may')}catch(e){};document.getElementById('gdoChooser').style.display='none'">
       <span class="gc-ico">&#x1F3EA;</span>
-      <span class="gc-txt"><b>Mayorista</b><small>Precios por mayor &middot; retiro en sucursal</small></span>
+      <span class="gc-txt"><b>Lista con retiro</b><small>Retir&aacute;s en el local &middot; Acu&ntilde;a 1334, Villa Tesei</small></span>
       <span class="gc-arr">&rsaquo;</span>
     </button>
     <a class="gc-opt" href="vista-minorista.html">
       <span class="gc-ico">&#x1F3E0;</span>
-      <span class="gc-txt"><b>Minorista</b><small>Precios al p&uacute;blico &middot; retiro o env&iacute;o a domicilio</small></span>
+      <span class="gc-txt"><b>Lista con env&iacute;o</b><small>Te lo llevamos a tu casa</small></span>
       <span class="gc-arr">&rsaquo;</span>
     </a>
     <div id="clubChooserBox" style="display:block;margin-top:4px">
@@ -437,7 +437,7 @@ if(window.VEND){
 <header class="hdr">
   <button class="back" onclick="try{sessionStorage.removeItem('gdoLista')}catch(e){};document.getElementById('gdoChooser').style.display='flex'" aria-label="Volver">←</button>
   <span class="lg"><img src="assets/isotipo-color.svg" alt="GDO"/></span>
-  <div><b>Lista Mayorista</b><div class="sub">Precios por mayor · retiro en sucursal</div></div>
+  <div><b>Lista con retiro</b><div class="sub">Retirás en el local · Acuña 1334, Villa Tesei</div></div>
 </header>
 <div class="wrap">
   <div class="banner"><img src="assets/banner/b3.jpg" alt="Granja del Oeste — Acuña 1334, Villa Tesei"/></div>

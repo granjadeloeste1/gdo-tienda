@@ -15,7 +15,7 @@ fbq('init', '1816846682683423');   fbq('init', '1073071275495941'); // GDO Lista
 fbq('track', 'PageView');
 function gdoPx(ev, p){ try{ if(window.fbq) fbq('track', ev, p||{}); }catch(e){} }
 </script>
-<title>Lista minorista</title>
+<title>Lista con envío</title>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{ --naranja:#F58220; --tinta:#1a1a1a; --gris:#5b6470; --linea:#e6e8eb; }
@@ -992,7 +992,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 
   // ---------- lista minorista ----------
   function lista(){
-    $('#back').style.display='block'; $('#htitle').textContent='Lista Minorista'; $('#hsub').textContent='Precios al público';
+    $('#back').style.display='block'; $('#htitle').textContent='Lista con envío'; $('#hsub').textContent='Te lo llevamos a tu casa';
     var cats=group(window.MIN_DATA||[]);
     app.innerHTML=
       '<div class="banner"><div class="bn-track" id="bnt">'+

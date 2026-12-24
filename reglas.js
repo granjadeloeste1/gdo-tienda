@@ -7,7 +7,7 @@
    el nombre del producto, el timbre y las localidades: para cargar un feriado había que tocar 4 archivos.
 
    EL BOT DE WHATSAPP LEE ESTE ARCHIVO (cada 10 min) y ya no tiene copia propia de: FERIADOS, SIN_ENVIO,
-   SUPREMA_DESDE y conRubro. Un feriado, un día de reparto completo o la falta de suprema se cargan solo acá.
+   SUPREMA_DESDE, ENTREGA_DESDE y conRubro. Un feriado, un día de reparto completo o la falta de suprema se cargan solo acá.
    No cambiarles el nombre ni el formato ('AAAA-MM-DD': 'motivo'; conRubro(nombre, rubro) → texto) sin tocar
    src/tienda.js del bot. Rutas (gdo-reparto/js/lista.js) tiene copia de conRubro: el bot avisa si da distinto. */
 window.GDO = window.GDO || {};
@@ -130,6 +130,22 @@ window.GDO = window.GDO || {};
   var SUPREMA_DESDE = '';
   // ¿Ese día todavía no hay suprema para entregar?
   function sinSuprema(d) { return !!SUPREMA_DESDE && isoFer(d) < SUPREMA_DESDE; }
+  // OTROS PRODUCTOS QUE SE ENTREGAN RECIÉN DESDE UNA FECHA (retiro y envío). Se siguen tomando pedidos, para ese día o
+  // después: un pedido que lo lleva no deja elegir un día anterior, y el bot lo avisa. Se apaga solo al llegar la fecha.
+  //   clave = parte del nombre en la lista, sin tildes y en minúscula · nombre = cómo se le dice al cliente (en plural)
+  var ENTREGA_DESDE = [
+    { clave: 'arrollado', nombre: 'arrollados de pollo', desde: '2026-12-28' } // Matías, 24-dic-2026
+  ];
+  // El producto del pedido que todavía no se entrega ese día ({ clave, nombre, desde }), o null.
+  function faltaEseDia(d, nombres) {
+    return ENTREGA_DESDE.filter(function (x) { return isoFer(d) < x.desde && (nombres || []).some(function (n) { return sinTilde(n).indexOf(x.clave) >= 0; }); })
+      .sort(function (a, b) { return a.desde < b.desde ? 1 : -1; })[0] || null;
+  }
+  // "Los arrollados de pollo se entregan a partir del lunes 28/12."
+  function avisoDesde(x) {
+    var N = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], d = new Date(x.desde + 'T12:00:00');
+    return 'Los ' + x.nombre + ' se entregan a partir del ' + N[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '.';
+  }
   // "Cerramos por feriado el lunes 9/11 (visita del Papa)." si hay alguno en los próximos 14 días.
   function avisoFeriado() {
     var N = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], d = new Date(), out = []; d.setHours(0, 0, 0, 0);
@@ -200,7 +216,7 @@ window.GDO = window.GDO || {};
   GDO.Reglas = {
     telefono: telefono, TEL_AYUDA: TEL_AYUDA,
     API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres, paqueteConPeso: paqueteConPeso,
-    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, cargarCerrados: cargarCerrados, avisoFeriado: avisoFeriado,
+    FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, ENTREGA_DESDE: ENTREGA_DESDE, faltaEseDia: faltaEseDia, avisoDesde: avisoDesde, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, cargarCerrados: cargarCerrados, avisoFeriado: avisoFeriado,
     DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
     dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,
   };

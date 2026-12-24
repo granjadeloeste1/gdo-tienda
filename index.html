@@ -313,7 +313,7 @@ td.l{color:#3a4048}
      El preconnect deja lista la conexion a Firestore antes de que haga falta. -->
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="stylesheet" href="promos.css?v=3">
-<script src="reglas.js?v=9"></script>
+<script src="reglas.js?v=10"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas.esFeriado, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid;</script>
 <script src="preparaciones.js?v=2"></script>
@@ -396,7 +396,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas
       </a>
     </div>
     <p style="margin:22px 0 0;font:12px system-ui,'Segoe UI',Arial,sans-serif;color:#9a9a9a;line-height:1.5">
-      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.10<br>Todos los derechos reservados
+      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.11<br>Todos los derechos reservados
     </p>
   </div>
   <a class="wa" style="z-index:100001" href="https://wa.me/5491135800164" target="_blank" rel="noopener" aria-label="WhatsApp">
@@ -1020,6 +1020,8 @@ function franjasDe(iso){
 
 // "Cerramos por feriado el lunes 9/11 (visita del Papa)." si hay alguno en los próximos 14 días.
 
+// Un producto del pedido que se entrega recién desde una fecha (reglas.js: ENTREGA_DESDE).
+function faltaDia(d){ return GDO.Reglas.faltaEseDia(d, cart.map(function(l){ return l.name; })); }
 function diasRetiro(){
   var hoy=new Date(); hoy.setHours(0,0,0,0);
   var c=new Date(hoy);
@@ -1029,13 +1031,13 @@ function diasRetiro(){
   // Los feriados aparecen en rojo (no se pueden elegir) y no cuentan entre los 7 días.
   while(out.filter(function(x){ return !x.fer; }).length<7){
     if(c.getDay()!==0){
-      var fer=esFeriado(c), dif=Math.round((c-hoy)/86400000);
+      var falta=esFeriado(c)?null:faltaDia(c), fer=esFeriado(c)||!!falta, dif=Math.round((c-hoy)/86400000);
       var fecha=c.getDate()+"/"+(c.getMonth()+1);
       out.push({
         iso:isoDe(c), fecha:fecha,
         corto: dif===0?"Hoy":(dif===1?"Mañana":DIA_COR[c.getDay()]),
         txt: (dif===0?"Hoy":(dif===1?"Mañana":DIA_NOM[c.getDay()]))+" "+fecha,
-        nombre: DIA_NOM[c.getDay()], fer:fer
+        nombre: DIA_NOM[c.getDay()], fer:fer, falta:falta
       });
     }
     c.setDate(c.getDate()+1);
@@ -1048,9 +1050,9 @@ function pintarDiasRetiro(){
   // Un día guardado que ya pasó no vale más: se limpia la elección (y su horario).
   if(diaRetiro && !ds.some(function(x){ return x.iso===diaRetiro.iso && !x.fer; })){ diaRetiro=null; horaRetiro=null; }
   box.innerHTML=ds.map(function(x){
-    if(x.fer) return '<button type="button" class="diab fer" disabled title="Feriado: cerramos">'+x.corto+'<small>'+x.fecha+' · Feriado</small></button>';
+    if(x.fer) return '<button type="button" class="diab fer" disabled title="'+(x.falta?GDO.Reglas.avisoDesde(x.falta):'Feriado: cerramos')+'">'+x.corto+'<small>'+x.fecha+' · '+(x.falta?'No disponible':'Feriado')+'</small></button>';
     return '<button type="button" class="diab'+(diaRetiro&&diaRetiro.iso===x.iso?" on":"")+'" data-iso="'+x.iso+'" data-txt="'+x.txt+'" data-nom="'+x.nombre+'">'+x.corto+'<small>'+x.fecha+'</small></button>';
-  }).join("");
+  }).join("")+(ds.filter(function(x){ return x.falta; }).slice(0,1).map(function(x){ return '<div style="flex-basis:100%;grid-column:1/-1;color:#b42318;font-size:13px;margin-top:6px">📅 '+GDO.Reglas.avisoDesde(x.falta)+' Si querés retirar antes el resto, hacé ese pedido aparte.</div>'; }).join(""));
   [].forEach.call(box.querySelectorAll(".diab"), function(b){
     b.onclick=function(){
       diaRetiro={ iso:b.getAttribute("data-iso"), txt:b.getAttribute("data-txt"), nombre:b.getAttribute("data-nom") };

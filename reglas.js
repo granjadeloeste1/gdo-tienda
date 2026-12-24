@@ -182,6 +182,11 @@ window.GDO = window.GDO || {};
     (zonas || []).forEach(function (z, zi) { String(z.nombre || '').split(/\s*,\s*/).filter(Boolean).forEach(function (l) { out.push({ nombre: nombreLoc(l), zi: zi }); }); });
     return out.sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }); }
 
+  // Qué dirección tiene que cargar el cliente (Matías, 24-dic-2026): la ubicación de Google Maps que lleva a la puerta,
+  // porque con ese punto se arma el reparto en la app. El número o nombre distinto de la casa va en el otro campo.
+  var DIR_AYUDA = '📍 Poné la dirección que en <b>Google Maps</b> nos lleva a la puerta de tu casa: escribila y <b>tocá la sugerencia</b> que aparece. Con esa ubicación organizamos el reparto. Si tu casa tiene otro número o nombre, aclaralo acá abajo, en <b>Timbre o aclaraciones</b>.';
+  var TIMBRE_LABEL = 'Timbre o aclaraciones', TIMBRE_EJ = 'Ej: dto B · en la puerta dice 1215';
+
   // ---------- Pedido ----------
   // Identificador del pedido: imposible de adivinar (crypto); si el navegador no lo tiene, uno largo al azar.
   function nid() {
@@ -218,6 +223,6 @@ window.GDO = window.GDO || {};
     API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres, paqueteConPeso: paqueteConPeso,
     FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, ENTREGA_DESDE: ENTREGA_DESDE, faltaEseDia: faltaEseDia, avisoDesde: avisoDesde, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, cargarCerrados: cargarCerrados, avisoFeriado: avisoFeriado,
     DIA_IDX: DIA_IDX, sinTilde: sinTilde, proxFechaDia: proxFechaDia,
-    dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,
+    DIR_AYUDA: DIR_AYUDA, TIMBRE_LABEL: TIMBRE_LABEL, TIMBRE_EJ: TIMBRE_EJ, dirTimbre: dirTimbre, nombreLoc: nombreLoc, localidadesReparto: localidadesReparto, nid: nid,
   };
 })();

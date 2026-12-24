@@ -313,7 +313,7 @@ td.l{color:#3a4048}
      El preconnect deja lista la conexion a Firestore antes de que haga falta. -->
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="stylesheet" href="promos.css?v=3">
-<script src="reglas.js?v=10"></script>
+<script src="reglas.js?v=11"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas.esFeriado, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid;</script>
 <script src="preparaciones.js?v=2"></script>
@@ -396,7 +396,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas
       </a>
     </div>
     <p style="margin:22px 0 0;font:12px system-ui,'Segoe UI',Arial,sans-serif;color:#9a9a9a;line-height:1.5">
-      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.11<br>Todos los derechos reservados
+      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.12<br>Todos los derechos reservados
     </p>
   </div>
   <a class="wa" style="z-index:100001" href="https://wa.me/5491135800164" target="_blank" rel="noopener" aria-label="WhatsApp">
@@ -1359,12 +1359,14 @@ function pedidoEnviado(){
           <div class="fg" id="fgAddr">
             <label>Direcci&oacute;n de entrega <span class="req">*</span></label>
             <input id="cAddr" type="text" autocomplete="off" placeholder="Empez&aacute; a escribir y eleg&iacute; de la lista" oninput="saveForm()">
+            <div id="dirAyuda" style="font-size:12.5px;color:#7a6f66;margin-top:4px"></div>
             <div class="geomsg" id="geoMsg"></div>
             <div class="ferr">Ingres&aacute; la direcci&oacute;n de entrega</div>
           </div>
           <div class="fg">
-            <label>Timbre / Dto (opcional)</label>
-            <input id="cTimbre" type="text" maxlength="40" placeholder="Ej: timbre 2, dto B" oninput="saveForm()">
+            <label id="timbreLbl">Timbre o aclaraciones (opcional)</label>
+            <input id="cTimbre" type="text" maxlength="60" oninput="saveForm()">
+            <script>document.getElementById('dirAyuda').innerHTML=GDO.Reglas.DIR_AYUDA; document.getElementById('timbreLbl').textContent=GDO.Reglas.TIMBRE_LABEL+' (opcional)'; document.getElementById('cTimbre').placeholder=GDO.Reglas.TIMBRE_EJ;</script>
           </div>
           <div class="fg">
             <label>Localidad</label>

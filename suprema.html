@@ -275,7 +275,7 @@ window.GDO = window.GDO || {};
   setTimeout(function(){ settle(true); }, 3500);
 })();
 </script>
-<script src="reglas.js?v=10"></script>
+<script src="reglas.js?v=11"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
 <script src="geo.js?v=13"></script>
@@ -513,8 +513,8 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
         '<div class="seg"><button type="button" class="opt on" data-m="envio">Envío a domicilio<small id="envSmall">Sin cargo</small></button><button type="button" class="opt" onclick="location.href=\'index.html?lista=mayorista\'">Retiro en el local<small>Va con la lista con retiro →</small></button></div>'+
         '<div class="envnota" id="envNota"></div>'+
         '<div id="envBox"><div class="hint" id="envHint"></div><a class="linkmapa linkm" role="button">📍 Ver en el mapa dónde entregamos</a><label class="fl">Localidad</label><select id="zona" class="fin"><option value="">Elegí tu localidad</option>'+locOpts+'</select><div id="diasBox"></div>'+
-          '<label class="fl">Dirección</label><input id="dir" class="fin" autocomplete="street-address" placeholder="Calle y número"><div class="hint">📍 Escribí tu dirección y esperá la sugerencia: tocala para elegirla.</div>'+
-          '<label class="fl">Timbre / Dto <span style="font-weight:400;color:#9a9188">(opcional)</span></label><input id="timbre" class="fin" maxlength="40" placeholder="Ej: timbre 2, dto B">'+
+          '<label class="fl">Dirección</label><input id="dir" class="fin" autocomplete="street-address" placeholder="Calle y número"><div class="hint">'+GDO.Reglas.DIR_AYUDA+'</div>'+
+          '<label class="fl">'+GDO.Reglas.TIMBRE_LABEL+' <span style="font-weight:400;color:#9a9188">(opcional)</span></label><input id="timbre" class="fin" maxlength="60" placeholder="'+GDO.Reglas.TIMBRE_EJ+'">'+
           '<label class="fl">Entre calles</label><input id="entre" class="fin" placeholder="Ayuda al repartidor"></div>'+
         '<div id="retBox" style="display:none"><div class="hint">Retiralo en <b>'+esc(CFG.sucursal)+'</b>, de '+HORARIO_RETIRO+'.'+(isoFer(new Date())<'2026-11-20'?' <b>Retiros a partir del viernes 20/11.</b>':'')+(avisoFeriado()?' <b>'+avisoFeriado()+'</b>':'')+'</div><label class="fl">¿Qué día pasás? <span style="font-weight:400;color:#9a9188">(opcional)</span></label><input id="diaR" class="fin" placeholder="Por ejemplo, jueves"></div>'+
       '</div></div>'+

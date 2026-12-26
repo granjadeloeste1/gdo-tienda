@@ -894,7 +894,8 @@ window.GDO = window.GDO || {};
      pedidos de la pauta). '' si está bien; si no, el mensaje para el cliente. Vale solo si el texto del
      campo es el de la sugerencia elegida, con coordenadas y con altura. Si el buscador no cargó, o al
      cliente nunca le apareció ninguna sugerencia (Google caído, barrio cerrado), al segundo intento
-     pasa igual: no se pierde la venta y el pedido se ubica en el panel. */
+     pasa igual: no se pierde la venta y el pedido se ubica en el panel.
+     26-dic-2026 (OK de Matías): al segundo intento pasa también si vio sugerencias y no eligió, siempre que haya puesto la altura. */
   // ¿Lo escrito sigue siendo la dirección elegida? (21-dic-2026: Google completa el nombre de la calle, ej. "Calle José 600",
   // el cliente lo corrige a "Calle 600" y la página no la dejaba seguir nunca). Vale si conserva la altura y alguna
   // palabra de la calle; también si le sumó algo (casa, depto).
@@ -924,10 +925,10 @@ window.GDO = window.GDO || {};
     const v = String(input.value || '').trim().toLowerCase();
     const elegida = it && it.lat != null && mismaDir(it.direccion || it.label || '', v);
     if (elegida && /\d/.test(v)) return '';
-    if (elegida) return 'Escribí también la altura (el número) y elegí la sugerencia que aparece abajo.';
-    if (!input._gdoVio && input._gdoIntento) return '';
+    if (elegida || (input._gdoVio && !/\d/.test(v))) return 'Escribí también la altura (el número) y elegí la sugerencia que aparece abajo.';
+    if (input._gdoIntento) return '';
     input._gdoIntento = true;
-    return 'Escribí tu dirección (calle y altura), esperá que aparezca la sugerencia abajo y tocala para elegirla.';
+    return 'Escribí tu dirección (calle y altura), esperá que aparezca la sugerencia abajo y tocala para elegirla. Si la tuya no aparece, revisala y volvé a tocar el botón.';
   }
 
   GDO.Geo = { entregaAutorizada, sinEntrega, avisoSinEntrega, vigilarEntrega, dirElegida, mismaDir, trabada, enZonaDeReparto, geocode, suggest, attachAutocomplete, locatePending, parseLatLng, esLinkCorto };

@@ -460,7 +460,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     if(nv>0 && nv<min) nv=(delta<0?0:min);   // al subir salta al mínimo; al bajar, a 0
     /* Si la línea está repartida en cortes, el + / − del carrito toca los cortes
        (el de más kilos), nunca el total solo: si no, quedaba "6 kg" con cortes de
-       4 + 3 y la comanda salía mal (caso Agus Sohaner, 28-nov-2026). */
+       4 + 3 y la comanda salía mal (caso real, 28-nov-2026). */
     var cl=cortesLista(it);
     if(cl.length && nv>0){
       var dif=Math.round((Math.max(0,nv)-sumaCortes(it.cortes))*10)/10;
@@ -679,7 +679,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
         '<div id="ckRetiro" style="display:none"><div class="note2">🏪 Retirás en <b>'+esc(CFG.sucursal)+'</b> · '+esc(CFG.horario)+'<br><a href="'+mapsUrl()+'" target="_blank" rel="noopener" style="color:#a85f1a;font-weight:800">📍 Cómo llegar (Google Maps)</a></div>'+
           (avisoFeriado()?'<div class="hint"><b>'+avisoFeriado()+'</b></div>':'')+'<label class="fl">¿Qué día venís? (opcional)</label><input id="ckDiaR" class="fin" placeholder="Ej: jueves"/></div>'+
         '<label class="fl">Nombre y apellido *</label><input id="ckNom" class="fin" placeholder="Tu nombre"/>'+
-        '<label class="fl">Teléfono / WhatsApp *</label><input id="ckTel" class="fin" inputmode="tel" placeholder="11 5004 8583"/><div style="font-size:12.5px;color:#7a6f66;margin:4px 0 2px">📱 '+esc(GDO.Reglas.TEL_AYUDA)+'</div>'+
+        '<label class="fl">Teléfono / WhatsApp *</label><input id="ckTel" class="fin" inputmode="tel" placeholder="11 5000 1099"/><div style="font-size:12.5px;color:#7a6f66;margin:4px 0 2px">📱 '+esc(GDO.Reglas.TEL_AYUDA)+'</div>'+
         '<div id="ckDom">'+
           '<label class="fl">Dirección *</label><input id="ckDir" class="fin" placeholder="Calle y número (ej: Bombero Celiz 1200)"/><div style="font-size:12.5px;color:#7a6f66;margin:4px 0 2px">'+GDO.Reglas.DIR_AYUDA+'</div>'+
           '<label class="fl">'+GDO.Reglas.TIMBRE_LABEL+' (opcional)</label><input id="ckTimbre" class="fin" maxlength="60" placeholder="'+GDO.Reglas.TIMBRE_EJ+'"/>'+
@@ -850,7 +850,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
             zona:'', dia:diaRet, diaFecha:'', diaIso:'',
             pago:pago, notas:notas, sub:sub, env:0, desc:(cup?cup.resumen(sub):null) };
       /* PRIMERO se guarda y DESPUÉS se abre WhatsApp (GDO.Wsp, en pedidos-pendientes.js).
-         Caso Sandra Elizabeth, 17-dic-2026: abrir WhatsApp en el mismo toque congelaba la
+         Caso real, 17-dic-2026: abrir WhatsApp en el mismo toque congelaba la
          página en el navegador de Instagram y el pedido no llegaba a Rutas. */
       var pedidoOk, W=GDO.Wsp;
       try{ pedidoOk=registrarPedidoMin(datosPed); }catch(e){ pedidoOk=Promise.reject(e); }

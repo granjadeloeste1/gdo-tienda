@@ -201,20 +201,20 @@ window.GDO = window.GDO || {};
   }
 
   // ---------- Teléfono ----------
-  // Regla de Matías (17-dic-2026, caso Sandra Elizabeth: escribió 150048583 sin el 11): el teléfono va con la
-  // característica SIN el 0 y SIN el 15 → 10 números (11 5004 8583). Se aceptan +54, 9, 0 y "11 15…" y se limpian.
-  var TEL_AYUDA = 'Con la característica, sin el 0 ni el 15. Ej: 11 5004 8583';
+  // Regla de Matías (17-dic-2026, caso real: escribió 150001099 sin el 11): el teléfono va con la
+  // característica SIN el 0 y SIN el 15 → 10 números (11 5000 1099). Se aceptan +54, 9, 0 y "11 15…" y se limpian.
+  var TEL_AYUDA = 'Con la característica, sin el 0 ni el 15. Ej: 11 5000 1099';
   function telefono(t) {
     var d = String(t || '').replace(/\D/g, '');
     if (d.indexOf('54') === 0 && d.length >= 12) d = d.slice(2);
     if (d.charAt(0) === '9' && d.length === 11) d = d.slice(1);
     if (d.charAt(0) === '0') d = d.slice(1);
     if (/^1115\d{8}$/.test(d)) d = '11' + d.slice(4);
-    // "15 5004 8583" son 10 números pero sin característica (no existe la 15): no pasa.
+    // "15 5000 1099" son 10 números pero sin característica (no existe la 15): no pasa.
     if (d.length === 10 && d.charAt(0) !== '0' && d.indexOf('15') !== 0) return { ok: true, tel: d, msg: '' };
     var msg = (d.length === 8 || (d.length === 10 && d.indexOf('15') === 0))
-      ? 'Al teléfono le falta la característica: si es de Buenos Aires, agregale el 11 adelante (ej: 11 5004 8583).'
-      : 'Revisá el teléfono: tiene que tener 10 números, con la característica sin el 0 ni el 15 (ej: 11 5004 8583).';
+      ? 'Al teléfono le falta la característica: si es de Buenos Aires, agregale el 11 adelante (ej: 11 5000 1099).'
+      : 'Revisá el teléfono: tiene que tener 10 números, con la característica sin el 0 ni el 15 (ej: 11 5000 1099).';
     return { ok: false, tel: d, msg: msg };
   }
 

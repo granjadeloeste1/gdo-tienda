@@ -396,7 +396,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas
       </a>
     </div>
     <p style="margin:22px 0 0;font:12px system-ui,'Segoe UI',Arial,sans-serif;color:#9a9a9a;line-height:1.5">
-      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.12<br>Todos los derechos reservados
+      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.13<br>Todos los derechos reservados
     </p>
   </div>
   <a class="wa" style="z-index:100001" href="https://wa.me/5491135800164" target="_blank" rel="noopener" aria-label="WhatsApp">
@@ -1130,6 +1130,7 @@ function datosVendOk(marcar){
   return ok;
 }
 function sendWhatsApp(){
+  if(document.getElementById("okPed")) return; // segundo toque: el pedido ya está saliendo
   var name=val("cName").trim(), tel=val("cTel").trim(), ok=true;
   var fgN=document.getElementById("fgName"), fgT=document.getElementById("fgTel");
   if(!name){ fgN.classList.add("err"); ok=false; } else fgN.classList.remove("err");
@@ -1161,6 +1162,13 @@ function sendWhatsApp(){
   if(flojo){
     alert("“"+flojo.name+"” se vende por mínimo "+flojo.min+" "+unitPlural(flojo.unit)+
           " (sumando todos los cortes). Ahora tenés "+flojo.qty+".");
+    return;
+  }
+  // Cuenta de vendedor con un teléfono mal cargado: el campo está oculto, así que
+  // se le avisa y se le abren sus datos para corregirlo (si no, quedaba trabado).
+  if(window.VEND && !rT.ok){
+    alert((tel?rT.msg:"Falta el teléfono en tu cuenta.")+"\n\nCorregilo en tus datos, guardá y volvé a enviar el pedido.");
+    if(typeof window.vendEditar==="function") window.vendEditar();
     return;
   }
   if(!ok){
@@ -1257,7 +1265,10 @@ function sendWhatsApp(){
   var url="https://wa.me/5491135800164?text="+encodeURIComponent(L.join("\n"));
   gdoPx("Purchase",{value:subT-desT,currency:"ARS",num_items:cart.length,content_type:"product",contents:cart.map(function(l){return {id:l.name,quantity:l.qty};})});
   // Primero se guarda y después se abre WhatsApp (GDO.Wsp, en pedidos-pendientes.js).
-  var guardado=window.gdoGuardado; window.gdoGuardado=null;
+  // Se guarda ACÁ, con todo ya revisado: antes se guardaba aparte y un teléfono mal
+  // escrito dejaba en Rutas un pedido que el cliente nunca mandó, y después otro igual.
+  var guardado;
+  try{ guardado=window.registrarPedidoReparto ? window.registrarPedidoReparto() : undefined; }catch(e){ guardado=Promise.reject(e); }
   pedidoEnviado(url, guardado);
 }
 /* Al finalizar el envío: cierra el pedido en la web, vacía el carrito y avisa
@@ -1557,6 +1568,11 @@ window.vendMod='envio';
     }).catch(function(){ saliendo=false; pintar(); msg('No se pudo cerrar la sesión. Revisá tu conexión y probá de nuevo.'); });
   }
   GDO.vendSalir=salir;
+  // Abre los datos de la cuenta con el teléfono marcado (la usa sendWhatsApp).
+  window.vendEditar=function(){
+    editando=true; pintar();
+    var fg=$('fgTel'); if(fg){ fg.classList.add('err'); if(fg.scrollIntoView) fg.scrollIntoView({behavior:'smooth',block:'center'}); }
+  };
 
   /* Barra fija "👤 mail · Cerrar sesión" arriba de la lista y en la pantalla de
      inicio: así la salida está siempre a mano, no solo adentro del carrito. */
@@ -1594,7 +1610,9 @@ window.vendMod='envio';
     var ok=true;
     function chk(id, bien){ var fg=$(id); if(fg) fg.classList.toggle('err', !bien); if(!bien) ok=false; }
     chk('fgFant', !!v('cFant')); chk('fgRS', !!v('cRS')); chk('fgCuit', cuitOk(v('cCuit')));
-    chk('fgName', !!v('cName')); chk('fgTel', v('cTel').replace(/\D/g,'').length>=8); chk('fgAddr', !!v('cAddr'));
+    var rT=GDO.Reglas.telefono(v('cTel')); if(rT.ok) $('cTel').value=rT.tel;
+    var feT=document.querySelector('#fgTel .ferr'); if(feT) feT.textContent=v('cTel')?rT.msg:'Ingresá un teléfono';
+    chk('fgName', !!v('cName')); chk('fgTel', rT.ok); chk('fgAddr', !!v('cAddr'));
     if(conCuenta){ chk('fgMail', mailOk(v('cMail'))); chk('fgPass', ($('cPass').value||'').length>=6); }
     if(!ok){ var e=document.querySelector('#cartForm .fg.err'); if(e&&e.scrollIntoView) e.scrollIntoView({behavior:'smooth',block:'center'}); }
     return ok;
@@ -2082,46 +2100,11 @@ window.GDO = window.GDO || {};
     })(0);
   })();
 
-  var _send=window.sendWhatsApp;
-  if(typeof _send==='function'){
-    // Anti doble-envío: si el cliente toca "Enviar" dos veces seguidas (o con
-    // doble tap), no queremos registrar el pedido dos veces. Solo bloqueamos
-    // cuando el pedido es VÁLIDO (hay carrito + nombre + teléfono); si falta
-    // algo, dejamos pasar para que _send muestre el error y no quede trabado.
-    var _enviando=false;
-    window.sendWhatsApp=function(){
-      var nombre=val2('cName').trim(), tel=val2('cTel').trim();
-      // También exigimos el día y el horario de retiro: si falta alguno, _send
-      // muestra el error y NO queremos registrar el pedido (está incompleto).
-      // En el link de vendedor no hay día de retiro: lo que se exige son los
-      // datos del negocio y la dirección.
-      var valido=window.cart && cart.length && nombre && tel &&
-        (!window.VEND || datosVendOk(false)) &&
-        ((window.VEND && window.vendMod!=='retiro') || (window.diaRetiro && window.horaRetiro));
-      // Si _send va a frenar el envío (un producto por debajo de su mínimo, o un
-      // código de descuento que no vale), NO hay que registrar el pedido: si no,
-      // quedaba cargado en el panel un pedido que el cliente nunca mandó, y al
-      // corregirlo y reenviarlo aparecía dos veces.
-      if(valido && cart.some(function(l){ return l.min && l.qty>0 && l.qty<l.min; })) valido=false;
-      if(valido && window.gdoFueraDeZona && window.gdoFueraDeZona()) valido=false;
-      if(valido && window.GDO && GDO.cupMay && GDO.cupMay.aplicado() && !GDO.cupMay.valido()) valido=false;
-      if(valido){
-        if(_enviando) return;            // ya se está enviando: ignorar el 2º click
-        _enviando=true;
-        var btn=document.getElementById('sendBtn');
-        if(btn) btn.disabled=true;
-        // MAYORISTA = SOLO RETIRO. Desde 2026-09 SÍ se registra en el panel,
-        // pero marcado `modalidad:'retiro'`: no entra al armado de rutas (no hay
-        // nada que repartir) y aparece en el tablero como "Retiro en sucursal",
-        // con el día que el cliente eligió pasar a buscarlo. Así el local sabe
-        // qué preparar y para cuándo, y la venta queda en el CRM y en Métricas.
-        try{ window.gdoGuardado=registrarPedidoReparto(); }catch(e){}
-        // se rehabilita a los 4 s para permitir un reenvío deliberado más tarde
-        setTimeout(function(){ _enviando=false; if(btn) btn.disabled=false; }, 4000);
-      }
-      return _send.apply(this, arguments);
-    };
-  }
+  /* El pedido se registra en el panel (también el de retiro, modalidad:'retiro': no
+     entra al armado de rutas pero el local sabe qué preparar y para cuándo). Lo llama
+     sendWhatsApp DESPUÉS de revisar todos los datos, justo antes de abrir WhatsApp.
+     Dos toques seguidos no lo repiten: al salir, el carrito ya quedó vacío. */
+  window.registrarPedidoReparto=registrarPedidoReparto;
 })();
 </script>
 </body>

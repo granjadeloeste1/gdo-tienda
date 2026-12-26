@@ -103,4 +103,28 @@
   // Para pruebas y para mirar desde la consola.
   window.GDO = window.GDO || {};
   window.GDO.Pendientes = { revisar: pasada, cola: leer };
+
+  /* EL PEDIDO SE TOMA CUANDO LLEGA POR WHATSAPP (regla de Matias, 26-dic-2026).
+     Una sola pantalla de espera para las tres páginas de pedido. Primero se guarda
+     (tope 8 s: con mala señal el guardado puede no contestar nunca) y recién ahí se
+     abre WhatsApp solo, en esta pestaña. El botón queda por si el celular no lo abre.
+     Si el cliente no manda el mensaje, a los 10 minutos el bot saca el pedido de Rutas. */
+  window.GDO.Wsp = {
+    espera: 'Esperá unos segundos…',
+    esperaTxt: 'Estamos <b>abriendo WhatsApp</b> para registrar tu pedido. No cierres esta página.',
+    titulo: 'Mandanos el mensaje por WhatsApp',
+    texto: 'Tu pedido queda tomado <b>recién cuando nos mandás ese mensaje</b> 🙌',
+    boton: '📲 Abrir WhatsApp y enviar el pedido',
+    abrir: function (guardado, url, pintar) {
+      var ya = false;
+      function seguir() {
+        if (ya) return; ya = true;
+        pintar();
+        setTimeout(function () { window.GDO.Wsp.ir(url); }, 700);
+      }
+      setTimeout(seguir, 8000);
+      Promise.resolve(guardado).then(seguir, seguir);
+    },
+    ir: function (url) { location.href = url; }
+  };
 })();

@@ -249,7 +249,7 @@ window.GDO = window.GDO || {};
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, avisoFeriado=GDO.Reglas.avisoFeriado, proxFechaDia=GDO.Reglas.proxFechaDia, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
 <script src="geo.js?v=14"></script>
-<script src="pedidos-pendientes.js?v=1"></script>
+<script src="pedidos-pendientes.js?v=2"></script>
 
 <script>
   var $=function(s){return document.querySelector(s)}, app=$('#app');
@@ -849,48 +849,28 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
         : { modo:'retiro', nom:nom, tel:tel, addr:'', loc:'', entre:'',
             zona:'', dia:diaRet, diaFecha:'', diaIso:'',
             pago:pago, notas:notas, sub:sub, env:0, desc:(cup?cup.resumen(sub):null) };
-      /* WhatsApp se abre en OTRA pestaña, SIEMPRE. Es la diferencia entre que el
-         pedido se guarde o se pierda: con location.href esta página se descarga
-         y, si el guardado en Firestore no alcanzó a confirmar (red mala, celular
-         lento), la escritura muere con ella — el cliente manda su WhatsApp y el
-         pedido NO aparece nunca en el panel. Dejando la página viva, el guardado
-         y sus reintentos terminan solos en segundo plano.
-         El window.open va ACÁ, sincrónico dentro del click: si se hace después de
-         un await, el celular lo bloquea por popup (por eso antes se había vuelto
-         a location.href). Si aun así lo bloquea (devuelve null), caemos al
-         location.href de antes con los 2,5 s de gracia. */
-      /* 17-dic-2026 (caso Sandra Elizabeth, Castelar, desde Instagram): PRIMERO se
-         guarda el pedido y DESPUÉS se va a WhatsApp, en dos pasos.
-         Antes se abría WhatsApp en el mismo toque y el guardado corría detrás: en el
-         navegador de Instagram/Facebook, al saltar a la app de WhatsApp la página
-         queda congelada y el pedido nunca llegaba a Rutas (y si además el mensaje no
-         salía, se perdía todo). Ahora la página espera la confirmación (tope 8 s,
-         porque .set() con red mala puede no resolver nunca) mostrando "Registrando
-         tu pedido…", y recién ahí muestra un BOTÓN-ENLACE a WhatsApp: es un toque del
-         cliente, así que ningún navegador lo bloquea como popup. Si no se pudo
-         guardar igual sale el botón: el pedido queda en la cola local (la reintenta
-         pedidos-pendientes.js) y el bot lo carga desde el mensaje. */
-      var pedidoOk;
+      /* PRIMERO se guarda y DESPUÉS se abre WhatsApp (GDO.Wsp, en pedidos-pendientes.js).
+         Caso Sandra Elizabeth, 17-dic-2026: abrir WhatsApp en el mismo toque congelaba la
+         página en el navegador de Instagram y el pedido no llegaba a Rutas. */
+      var pedidoOk, W=GDO.Wsp;
       try{ pedidoOk=registrarPedidoMin(datosPed); }catch(e){ pedidoOk=Promise.reject(e); }
       var caja='<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px"><div style="background:#fff;border-radius:16px;padding:30px 22px;text-align:center;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)">';
-      try{ ov.onclick=null; ov.innerHTML=caja+'<div style="font-size:40px">🐔</div><div style="font-weight:800;font-size:18px;margin:10px 0 4px;color:#222">Registrando tu pedido…</div><div style="color:#666;font-size:14px">Un segundito, no cierres esta página.</div></div></div>'; }catch(e){}
-      var mostrado=false;
-      var paso2=function(ok){
-        if(mostrado) return; mostrado=true;
+      try{ ov.onclick=null; ov.innerHTML=caja+'<div style="font-size:40px">🐔</div><div style="font-weight:800;font-size:19px;margin:10px 0 6px;color:#222">'+W.espera+'</div><div style="color:#555;font-size:15px">'+W.esperaTxt+'</div></div></div>'; }catch(e){}
+      W.abrir(pedidoOk, waURL, function(){
         ov.innerHTML=caja+
-          '<div style="font-size:40px">'+(ok?'✅':'📲')+'</div>'+
-          '<div style="font-weight:800;font-size:19px;margin:10px 0 6px;color:#222">'+(ok?'¡Pedido registrado!':'Tu pedido está listo')+'</div>'+
-          '<div style="color:#555;font-size:15px;margin-bottom:18px">Último paso: tocá el botón y <b>enviá el mensaje</b> en WhatsApp para que el equipo lo confirme.</div>'+
-          '<a id="ckWA" class="btn-conf" href="'+esc(waURL)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📲 Enviar pedido por WhatsApp</a>'+
+          '<div style="font-size:40px">📲</div>'+
+          '<div style="font-weight:800;font-size:19px;margin:10px 0 6px;color:#222">'+W.titulo+'</div>'+
+          '<div style="color:#555;font-size:15px;margin-bottom:18px">'+W.texto+'</div>'+
+          '<a id="ckWA" class="btn-conf" href="'+esc(waURL)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">'+W.boton+'</a>'+
+          '<button type="button" id="ckListo" style="background:none;border:0;color:#777;padding:14px 0 0;font-size:14px;cursor:pointer">Ya lo mandé, cerrar</button>'+
           '</div></div>';
+        document.getElementById('ckListo').onclick=function(){ try{ ov.remove(); }catch(e){} pedidoEnviado(); };
         document.getElementById('ckWA').addEventListener('click', function(){
           // No se cancela el enlace: WhatsApp se abre igual. Esta página queda viva
           // con el aviso de pedido enviado y el carrito vacío.
           setTimeout(function(){ try{ ov.remove(); }catch(e){} pedidoEnviado(); }, 600);
         });
-      };
-      setTimeout(function(){ paso2(false); }, 8000);
-      (pedidoOk||Promise.reject()).then(function(){ paso2(true); }, function(){ paso2(false); });
+      });
     };
     recalc();
   }
@@ -900,8 +880,8 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     var d=document.createElement('div'); d.id='okped'; d.className='cartov'; d.style.alignItems='center';
     d.innerHTML='<div class="okbox">'+
       '<div class="okic">✅</div>'+
-      '<h2>¡Pedido enviado!</h2>'+
-      '<p>Ya está listo. Te abrimos <b>WhatsApp</b> con tu pedido para que lo envíes y el equipo lo confirme.</p>'+
+      '<h2>¡Gracias!</h2>'+
+      '<p>Apenas nos llega tu mensaje por <b>WhatsApp</b> te confirmamos el pedido por ahí 🙌</p>'+
       '<button class="btn-conf" id="okclose">Listo</button>'+
     '</div>';
     document.body.appendChild(d);

@@ -279,7 +279,7 @@ window.GDO = window.GDO || {};
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
 <script src="geo.js?v=14"></script>
-<script src="pedidos-pendientes.js?v=1"></script>
+<script src="pedidos-pendientes.js?v=2"></script>
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
@@ -769,24 +769,20 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       L.push('💰 *TOTAL: '+money(total)+'*','━━━━━━━━━━━━━━','','_El pedido será confirmado por un miembro del equipo en horario comercial para acordar la entrega o retiro según corresponda._');
       if(DEL_ANUNCIO) L.push('','📣 Vi el anuncio: Suprema congelada '+KG+' kg');
       var wa='https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n'));
-      // 17-dic-2026 (caso Sandra Elizabeth): PRIMERO se guarda y DESPUÉS se va a WhatsApp con el botón
-      // de abajo (un toque del cliente: ningún navegador lo bloquea). Abrir WhatsApp solo en el mismo
-      // toque congelaba la página en el navegador de Instagram y el pedido no llegaba a Rutas.
+      // PRIMERO se guarda y DESPUÉS se abre WhatsApp (GDO.Wsp, en pedidos-pendientes.js).
+      var W=GDO.Wsp;
       window.scrollTo(0,0);
-      app.innerHTML=TOP+'<div class="ok"><div class="ic">🐔</div><h1>Registrando tu pedido…</h1><p>Un segundito, no cierres esta página.</p></div>';
-      var listo=false;
-      var mostrar=function(){ if(listo) return; listo=true; pantallaOk(); };
-      setTimeout(mostrar, 8000);
-      Promise.resolve(guardado).then(mostrar, mostrar);
+      app.innerHTML=TOP+'<div class="ok"><div class="ic">🐔</div><h1>'+W.espera+'</h1><p>'+W.esperaTxt+'</p></div>';
+      W.abrir(guardado, wa, pantallaOk);
       function pantallaOk(){
       window.scrollTo(0,0);
-      app.innerHTML=TOP+'<div class="ok"><div class="ic">✓</div><h1>¡Listo, '+esc(nom.split(' ')[0])+'! Último paso.</h1>'+
-        '<p>Tocá el botón y <b>enviá el mensaje</b> por WhatsApp; te lo confirmamos por ahí. '+(esEnv?'Entrega: <b>'+esc(st.dia)+' '+esc(st.diaF)+'</b>.':'Retiro en <b>'+esc(CFG.sucursal)+'</b>.')+'</p>'+
+      app.innerHTML=TOP+'<div class="ok"><div class="ic">📲</div><h1>'+W.titulo+'</h1>'+
+        '<p>'+W.texto+' '+(esEnv?'Entrega: <b>'+esc(st.dia)+' '+esc(st.diaF)+'</b>.':'Retiro en <b>'+esc(CFG.sucursal)+'</b>.')+'</p>'+
         '<div class="card sum"><div class="ln"><span>'+st.cant+' × '+nombreCombo()+'</span><span>'+money(s)+'</span></div>'+
           extras.map(function(n){ var x=EXTRA[n], q=st.extras[n]; return '<div class="ln"><span>'+esc(x.label)+' · '+uniExtra(x,q)+'</span><span>'+money(precioExtra(x,q)*q)+'</span></div>'; }).join('')+
           (esEnv?'<div class="ln"><span>Envío</span><span>'+(e===0?'Sin cargo':money(e))+'</span></div>':'')+'<div class="ln big"><span>Total</span><span>'+money(total)+'</span></div></div>'+
-        (falloPago?'<p style="font-size:14px;color:#6d665e">No pudimos abrir el pago online en este momento. Tu pedido quedó tomado igual: '+esc(textoPago(pago, esEnv)).replace(/^./,function(c){ return c.toLowerCase(); })+'</p>':'<p style="font-size:14px;color:#6d665e">'+esc(textoPago(pago, esEnv))+'</p>')+
-        '<a class="btn2" href="'+wa+'" target="_blank" rel="noopener">Enviar el pedido por WhatsApp</a>'+
+        (falloPago?'<p style="font-size:14px;color:#6d665e">No pudimos abrir el pago online en este momento. Mandá tu pedido por WhatsApp igual: '+esc(textoPago(pago, esEnv)).replace(/^./,function(c){ return c.toLowerCase(); })+'</p>':'<p style="font-size:14px;color:#6d665e">'+esc(textoPago(pago, esEnv))+'</p>')+
+        '<a class="btn2" href="'+wa+'" target="_blank" rel="noopener">'+W.boton+'</a>'+
         '<a class="mas" href="vista-minorista.html"><span>Mirá la lista completa</span> →</a></div>';
       }
     }

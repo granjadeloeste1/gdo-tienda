@@ -103,6 +103,15 @@
       var idx = ids.indexOf(pedidoId);
       if (idx < 0) return null;
       var prog = ruta.progreso || {};
+      // La hora que calculó el celular del chofer: la misma que ven él, la oficina y el bot.
+      var pub = ruta._eta || {};
+      if (pub[pedidoId]) {
+        var ahora = Date.now(), pr = Math.min.apply(null, ids.filter(function (k) { return pub[k] && prog[k] !== 'entregado' && prog[k] !== 'no_entregado'; }).map(function (k) { return pub[k]; }));
+        var h = new Date(pub[pedidoId] + (isFinite(pr) ? Math.max(0, ahora - pr) : 0));   // si la primera ya pasó, se corren todas
+        var cp = ruta.choferPos;
+        return { eta: h.getHours() * 60 + h.getMinutes(), pos: idx + 1, total: ids.length, chofer: cp && cp.lat != null && ahora - (cp.ts || 0) < 300000 ? cp : null };
+      }
+      // Sin esa hora (una ruta de antes del 29-dic-2026) se estima acá, como siempre.
       var paradas = ruta._paradas || {};
       // Ancla temporal: la hora de AHORA (en vivo).
       var now = new Date();
@@ -218,7 +227,7 @@
         '</div>' +
         '<div class="card">' + stepsHTML + '</div>' +
         (cerrado ? '<div class="muted">El seguimiento de este pedido terminó.</div>' : '<div class="muted">Se actualiza solo. Dejá esta pantalla abierta para ver el avance.</div>') +
-        '<div class="muted" style="font-size:10px;margin-top:8px;opacity:.8">Propiedad de Granja del Oeste&reg; · v19</div>';
+        '<div class="muted" style="font-size:10px;margin-top:8px;opacity:.8">Propiedad de Granja del Oeste&reg; · v20</div>';
 
       if (p.lat != null) pintarMapa(p, (enCamino && info) ? info.chofer : null);
     }
@@ -243,11 +252,12 @@
     // Pasa el doc público al mismo formato que usa calcularEta().
     function rutaDesdeSeguimiento(sg) {
       var r = { origen: sg.origen || null, choferPos: sg.choferPos || null, demoraDefaultMin: sg.demoraDefaultMin || 0,
-        orden: [], progreso: {}, demoraPorId: {}, _paradas: {} };
+        orden: [], progreso: {}, demoraPorId: {}, _paradas: {}, _eta: {} };
       (sg.paradas || []).forEach(function (x) {
         if (!x || !x.t) return;
         r.orden.push(x.t);
         if (x.est) r.progreso[x.t] = x.est;
+        if (typeof x.eta === 'number') r._eta[x.t] = x.eta;
         if (x.dem != null) r.demoraPorId[x.t] = x.dem;
         if (x.lat != null && x.lng != null) r._paradas[x.t] = { lat: x.lat, lng: x.lng };
       });

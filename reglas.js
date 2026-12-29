@@ -218,7 +218,11 @@ window.GDO = window.GDO || {};
     return { ok: false, tel: d, msg: msg };
   }
 
+  /* FORMAS DE PAGO (regla de Matías, 29-dic-2026): en el reparto solo efectivo o transferencia; el QR es del local. */
+  function formasPago(fs, envio) { return (fs || ['Efectivo', 'Transferencia']).filter(function (f) { return !(envio && /\bqr\b/i.test(f)); }); }
+
   GDO.Reglas = {
+    formasPago: formasPago,
     telefono: telefono, TEL_AYUDA: TEL_AYUDA,
     API: API, listaMinorista: listaMinorista, sinCincoKg: sinCincoKg, conRubro: conRubro, nombreMin: nombreMin, limpiarNombres: limpiarNombres, paqueteConPeso: paqueteConPeso,
     FERIADOS: FERIADOS, SIN_ENVIO: SIN_ENVIO, SIN_ENVIO_LOC: SIN_ENVIO_LOC, sinEnvioLoc: sinEnvioLoc, SUPREMA_DESDE: SUPREMA_DESDE, sinSuprema: sinSuprema, ENTREGA_DESDE: ENTREGA_DESDE, faltaEseDia: faltaEseDia, avisoDesde: avisoDesde, isoFer: isoFer, esFeriado: esFeriado, sinEnvio: sinEnvio, cargarCerrados: cargarCerrados, avisoFeriado: avisoFeriado,

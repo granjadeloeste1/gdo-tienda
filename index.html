@@ -313,7 +313,7 @@ td.l{color:#3a4048}
      El preconnect deja lista la conexion a Firestore antes de que haga falta. -->
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="stylesheet" href="promos.css?v=3">
-<script src="reglas.js?v=11"></script>
+<script src="reglas.js?v=12"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas.esFeriado, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid;</script>
 <script src="preparaciones.js?v=2"></script>
@@ -396,7 +396,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, isoFer=GDO.Reglas.isoFer, esFeriado=GDO.Reglas
       </a>
     </div>
     <p style="margin:22px 0 0;font:12px system-ui,'Segoe UI',Arial,sans-serif;color:#9a9a9a;line-height:1.5">
-      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.13<br>Todos los derechos reservados
+      Propiedad de <b style="color:#777">Granja del Oeste&reg;</b> &middot; v3.14<br>Todos los derechos reservados
     </p>
   </div>
   <a class="wa" style="z-index:100001" href="https://wa.me/5491135800164" target="_blank" rel="noopener" aria-label="WhatsApp">
@@ -1502,6 +1502,11 @@ window.vendMod='envio';
     var formDatos = (s==='crear'||s==='completar'||s==='editar');
     f.classList.toggle('vsc', s!=='ok');
     f.classList.toggle('venv', s==='ok' && window.vendMod==='envio');
+    // Envío del vendedor: sin QR (el QR es del local). La regla está en reglas.js.
+    var pg=$('cPay'); if(!window.PAGOS) window.PAGOS=[].map.call(pg.options, function(o){ return o.value; });
+    var ops=GDO.Reglas.formasPago(window.PAGOS, window.vendMod==='envio'), antes=pg.value;
+    pg.innerHTML=ops.map(function(o){ return '<option value="'+o+'">'+o+'</option>'; }).join('');
+    pg.value=ops.indexOf(antes)>=0?antes:ops[0];
     // Campos
     show('vendBox', formDatos || s==='entrar');
     show('fgFant', formDatos); show('fgRS', formDatos); show('fgCuit', formDatos);

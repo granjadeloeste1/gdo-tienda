@@ -275,7 +275,7 @@ window.GDO = window.GDO || {};
   setTimeout(function(){ settle(true); }, 3500);
 })();
 </script>
-<script src="reglas.js?v=11"></script>
+<script src="reglas.js?v=12"></script>
 <script>/* Reglas compartidas (feriados, fechas, nombres, dirección, lista): UNA sola copia, en reglas.js. Acá no se reescriben. */
 var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Reglas.DIA_IDX, isoFer=GDO.Reglas.isoFer, sinTilde=GDO.Reglas.sinTilde, avisoFeriado=GDO.Reglas.avisoFeriado, conRubro=GDO.Reglas.conRubro, dirTimbre=GDO.Reglas.dirTimbre, nid=GDO.Reglas.nid, nombreLoc=GDO.Reglas.nombreLoc, sinCincoKg=GDO.Reglas.sinCincoKg;</script>
 <script src="geo.js?v=14"></script>
@@ -283,7 +283,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.50';
+  var VERSION='suprema v1.51';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -496,7 +496,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
       '<div id="comboPrecio"></div>'+
       '<div class="gratisbar">🚚 Envío <b>sin cargo</b> comprando desde <b>'+money(CFG.envioGratisDesde)+'</b></div>'+
       '<div id="comboIncluye"></div>'+
-      '<div class="trust"><div><b>Precio de distribuidor</b>Directo de nuestro depósito</div><div class="linkm tmapa" style="cursor:pointer" role="button"><b>Envío sin cargo</b>En nuestras zonas<u>Ver zonas →</u></div><div><b>Pago coordinado</b>Transferencia, QR o efectivo</div></div>'+
+      '<div class="trust"><div><b>Precio de distribuidor</b>Directo de nuestro depósito</div><div class="linkm tmapa" style="cursor:pointer" role="button"><b>Envío sin cargo</b>En nuestras zonas<u>Ver zonas →</u></div><div><b>Pago coordinado</b>Efectivo o transferencia</div></div>'+
       '<div class="sec"><div class="h2">Paso 1</div><h3>Armá tu pedido</h3><div class="box pad">'+
         '<label class="fl" id="cantL">'+(KG===15?'Cantidad de cajas':'Cantidad')+'</label><div class="qty"><button type="button" id="qm" aria-label="Uno menos">−</button><span id="qn">1</span><button type="button" id="qp" aria-label="Uno más">+</button></div>'+
         '<div id="tartasBox"></div></div></div>'+
@@ -624,7 +624,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     st.supera=supera;
     // Formas de pago: el pago online aparece primero (y elegido) cuando hay link para este total.
     var ps=$('pago'), antes=ps.value, link=hayOnline();
-    var ops=(link?[ONLINE]:[]).concat((CFG.formasPago||['Efectivo']).map(function(f){ return f.length<=3?f:cap(f); }));
+    var ops=(link?[ONLINE]:[]).concat(GDO.Reglas.formasPago(CFG.formasPago, st.modo==='envio').map(function(f){ return f.length<=3?f:cap(f); }));
     ps.innerHTML=ops.map(function(f){ return '<option>'+esc(f)+'</option>'; }).join('');
     ps.value=(link && (!antes || !st.pagoTocado))?ONLINE:(ops.indexOf(antes)>=0?antes:ops[0]);
     ps.onchange=function(){ st.pagoTocado=true; pagoHint(); };

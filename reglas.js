@@ -203,21 +203,23 @@ window.GDO = window.GDO || {};
   // ---------- Teléfono ----------
   // Regla de Matías (17-dic-2026, caso real: escribió 150001099 sin el 11): el teléfono va con la
   // característica SIN el 0 y SIN el 15 → 10 números (11 5000 1099). Se aceptan +54, 9, 0 y "11 15…" y se limpian.
-  // 30-dic-2026 (Matías): formato obligatorio 11 + 8 números, el del WhatsApp desde el que mandan el pedido. Cuando
-  // llega el mensaje, el bot deja en Rutas el número de ese chat, así que acá solo se cuida que esté bien escrito.
-  var TEL_AYUDA = 'El del WhatsApp desde el que mandás el pedido: 11 y 8 números más, sin el 0 ni el 15. Ej: 11 5000 1099';
+  // 30-dic-2026 (Matías): puede pedir cualquiera (11, 0220, el interior, otro país con +). Tiene que ser el del
+  // WhatsApp desde el que manda el pedido: cuando llega el mensaje, el bot deja en Rutas el número de ese chat.
+  // Misma regla que limpiar() del bot y normalizar() de Rutas; acá al que le falta la característica se le pide.
+  var TEL_AYUDA = 'Revisalo bien: por ahí te avisamos de tu pedido. Poné el WhatsApp desde el que lo mandás, con la característica (ej: 11 5000 1099). Si es de otro país, con + adelante';
   function telefono(t) {
-    var d = String(t || '').replace(/\D/g, '');
-    if (d.indexOf('54') === 0 && d.length >= 12) d = d.slice(2);
-    if (d.charAt(0) === '9' && d.length === 11) d = d.slice(1);
-    if (d.charAt(0) === '0') d = d.slice(1);
-    if (/^1115\d{8}$/.test(d)) d = '11' + d.slice(4);
-    // "15 5000 1099" es el 11 5000 1099 escrito a la antigua: se corrige solo.
-    if (/^15\d{8}$/.test(d)) d = '11' + d.slice(2);
-    if (/^11\d{8}$/.test(d)) return { ok: true, tel: d, msg: '' };
+    var s = String(t || '').trim(), conMas = /^(\+|00)/.test(s);
+    var d = s.replace(/\D/g, '').replace(/^00/, '');
+    if (/^54\d{10,}$/.test(d)) d = d.slice(2);
+    else if ((conMas && !/^(54|1[15]\d{8}$)/.test(d) && /^[1-9]\d{7,14}$/.test(d)) || /^5[0-35-9]\d{9,11}$/.test(d)) return { ok: true, tel: '+' + d, msg: '' };
+    if (/^9(\d{10}|\d{12})$/.test(d)) d = d.slice(1);
+    d = d.replace(/^0/, '');
+    if (d.length === 12) d = d.replace(/^(11|[23]\d\d|[23]\d{3})15/, '$1');
+    d = d.replace(/^15(\d{8})$/, '11$1');
+    if (/^(11|[23]\d)\d{8}$/.test(d)) return { ok: true, tel: d, msg: '' };
     var msg = d.length === 8
-      ? 'Al teléfono le falta el 11 adelante (ej: 11 5000 1099).'
-      : 'Revisá el teléfono: tiene que empezar con 11 y tener 8 números más, sin el 0 ni el 15 (ej: 11 5000 1099).';
+      ? 'Al teléfono le falta la característica: si es de Buenos Aires, agregale el 11 adelante (ej: 11 5000 1099).'
+      : 'Revisá el teléfono: va la característica y el número, sin el 15 (ej: 11 5000 1099). Si es de otro país, empezá con + y el código del país.';
     return { ok: false, tel: d, msg: msg };
   }
 

@@ -174,12 +174,6 @@ select.fin{background-image:linear-gradient(45deg,transparent 50%,#999 50%),line
 .pm .pmtop>div:last-child{min-width:0;flex:1}
 .pm .pmtop h3{font-size:20px;overflow-wrap:anywhere}
 .pm .pmimg{flex:0 0 96px;height:96px}
-.seco{display:inline-block;white-space:nowrap;font:800 24px/1 var(--slab);letter-spacing:.5px;color:var(--ne);background:var(--am);padding:6px 12px 8px;border-radius:8px;margin:2px 0 8px;transform:rotate(-2deg)}
-.pmpop .seco{font-size:30px;margin:4px 0 2px}
-.achica{padding:4px 16px 14px;font:800 52px/1 var(--slab);letter-spacing:-.5px;color:var(--or)}
-.achica small{display:block;font:700 15px var(--sans);letter-spacing:0;color:#fff;margin-top:6px}
-.achica.pop{padding:8px 0 0;font-size:50px}
-.achica.pop small{color:var(--tx);font-size:16px}
 .pm .pmp{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--or);padding:14px 16px 16px}
 .pm .pmp>div{flex:1 1 100%}
 .pm .pmp button{flex:1 1 100%;font-size:17px;padding:15px}
@@ -283,7 +277,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
 <script src="preparaciones.js?v=5"></script>
 <script>
 (function(){
-  var VERSION='suprema v1.51';
+  var VERSION='suprema v1.52';
   // Productos OCULTOS hasta nuevo aviso: mismo listado que index.html, vista-minorista.html y el bot (src/precios.js).
   var OCULTOS=[/ORIGINAL SIMPLE CON SAL/i]; // tequeños: vuelven el 16-dic-2026
   // Timbre / Dto forma parte de la dirección: "García Silva 434 - Timbre 6".
@@ -430,7 +424,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     });
     // Oferta (Matias, 19-nov-2026): la opción de 10 kg del CUARTO TRASERO de la hoja. Sin esa opción, no se muestra nada.
     PM=Object.keys(EXTRA).filter(function(k){ var e=EXTRA[k]; return /^CUARTO TRASERO\s*$/i.test(e.nombre) && e.porKg && e.tiers.some(function(t){ return t.min===10; }); })[0]||null;
-    if(PM) EXTRA[PM].label='Cuarto trasero (pollo seco)';
+    if(PM) EXTRA[PM].label='Cuarto trasero';
     if(VUELTA) return;
     if(!COMBO){ app.innerHTML=TOP+'<div class="off">La suprema congelada no está disponible en este momento.<a class="mas" href="vista-minorista.html"><span>Ver la lista completa</span></a></div>'; return; }
     gdoPx('ViewContent',{content_name:nombreCombo(),value:COMBO.precio,currency:'ARS',content_type:'product'});
@@ -501,8 +495,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
         '<label class="fl" id="cantL">'+(KG===15?'Cantidad de cajas':'Cantidad')+'</label><div class="qty"><button type="button" id="qm" aria-label="Uno menos">−</button><span id="qn">1</span><button type="button" id="qp" aria-label="Uno más">+</button></div>'+
         '<div id="tartasBox"></div></div></div>'+
       (PM?'<div class="pm" id="pmCard"><div class="pmtop"><div class="pmimg" role="img" aria-label="Cuarto trasero de pollo"></div><div><span class="tag">Sumalo a tu pedido</span>'+
-        '<h3>10 kg de cuarto trasero de pollo seco</h3><div class="seco">POLLO SECO</div></div></div>'+
-        '<div class="achica">NO SE ACHICA<small>El cuarto trasero que te llevamos es de pollo seco: no se achica al cocinarlo. Tenés que probarlo. Llega junto con tu suprema.</small></div>'+
+        '<h3>Cuarto trasero x 10 kg</h3></div></div>'+
         '<div class="pmp"><div><div class="n">'+money(pmTotal())+'</div><small>Los 10 kg · sale '+money(pmTotal()/10)+' el kilo</small></div><button type="button" id="pmBtn">Sumar a mi pedido</button></div>'+
         '<div class="ok">✓ Sumado a tu pedido</div></div>':'')+
       '<div class="sumar"><div class="h2">Sumá a tu pedido</div><h3>¿Querés sumar algo más a tu compra?</h3>'+
@@ -701,10 +694,12 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
     if(!rT.ok) return falla(rT.msg, $('tel'));
     tel=rT.tel; $('tel').value=tel;
     gdoPaso('Lead');
+    // Los carteles de abajo salen SOLO si lleva la suprema y nada más (Matias, 31-dic-2026): con otras cosas en el pedido no se ofrece nada.
+    var soloSup=!Object.keys(st.extras).some(function(n){ return st.extras[n]>0; });
     // Oferta pata y muslo: si todavía no la sumó, se ofrece UNA vez en un cartel antes de confirmar.
-    if(listo!==true && PM && !(st.extras[PM]>=10) && !st.pmOfrecido){ st.pmOfrecido=true; return ofertaPM(function(){ enviar(); }); }
+    if(listo!==true && soloSup && PM && !st.pmOfrecido){ st.pmOfrecido=true; return ofertaPM(function(){ enviar(); }); }
     // Envío por debajo del monto de envío gratis: antes de confirmar se ofrece sumar productos.
-    if(listo!==true && UPG.length && (!st.ofrecido || (st.modo==='envio' && CFG.envioGratis && productos()<CFG.envioGratisDesde))){ st.ofrecido=true; return sumarMas(); }
+    if(listo!==true && soloSup && UPG.length && (!st.ofrecido || (st.modo==='envio' && CFG.envioGratis && productos()<CFG.envioGratisDesde))){ st.ofrecido=true; return sumarMas(); }
     var s=sub(), px=extrasTotal(), e=envio(), total=s+px+e, esEnv=st.modo==='envio';
     var dir=esEnv?$('dir').value.trim():'', entre=esEnv?$('entre').value.trim():'', timbre=esEnv?$('timbre').value.trim():'', zona=esEnv?CFG.zonas[st.zona].nombre:'', loc=esEnv?st.loc:'';
     var diaR=esEnv?'':$('diaR').value.trim();
@@ -793,7 +788,7 @@ var FERIADOS=GDO.Reglas.FERIADOS, SIN_ENVIO=GDO.Reglas.SIN_ENVIO, DIA_IDX=GDO.Re
   function ofertaPM(seguir){
     var p=pmTotal(), ov=document.createElement('div'); ov.className='up pmpop';
     ov.innerHTML='<div class="upbox"><div class="h2">Antes de confirmar</div><div class="pmbig" role="img" aria-label="Cuarto trasero de pollo"></div>'+
-      '<h3>¿Sumás 10 kg de cuarto trasero de pollo seco?</h3><div class="seco">POLLO SECO</div><div class="achica pop">NO SE ACHICA<small>Es pollo seco: no se achica al cocinarlo. Tenés que probarlo.</small></div><div class="pmn">'+money(p)+'</div>'+
+      '<h3>¿Sumás cuarto trasero x 10 kg?</h3><div class="pmn">'+money(p)+'</div>'+
       '<div class="hint">Los 10 kg a '+money(p)+' (sale '+money(Math.round(p/10))+' el kilo). Llega junto con tu suprema.</div>'+
       '<button type="button" class="si">Sí, sumarlo a mi pedido</button><button type="button" class="no">No, gracias</button></div>';
     function cerrar(sumar){ if(sumar){ st.extras[PM]=10; gdoPx('AddToCart',{content_name:'Cuarto trasero 10 kg',value:p,currency:'ARS'}); upd(); } ov.remove(); seguir(); }
